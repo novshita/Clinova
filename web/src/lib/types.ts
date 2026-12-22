@@ -10,6 +10,7 @@ export const DoctorSchema = z.object({
   languages: z.array(z.string()),
   bio: z.string(),
   avgConsultMinutes: z.number(),
+  fee: z.number().int().default(500), // consultation fee in whole rupees
 });
 
 // start/end are "HH:mm" local clinic time
@@ -111,7 +112,39 @@ export const AuditSchema = z.object({
   detail: z.string(),
 });
 
+export const InvoiceLineSchema = z.object({
+  description: z.string().min(1),
+  quantity: z.number().int().positive(),
+  unitPrice: z.number().int().nonnegative(), // whole rupees
+});
+
+export const InvoiceSchema = z.object({
+  id: z.string(),
+  visitId: z.string(),
+  patientId: z.string().optional(),
+  patientName: z.string(),
+  doctorId: z.string(),
+  date: z.string(),
+  lines: z.array(InvoiceLineSchema),
+  tax: z.number().int(),
+  status: z.enum(["UNPAID", "PARTIAL", "PAID"]),
+  issuedAt: z.number(),
+  paidAt: z.number().optional(),
+});
+
+export const PaymentSchema = z.object({
+  id: z.string(),
+  invoiceId: z.string(),
+  method: z.enum(["CASH", "CARD", "UPI"]),
+  amount: z.number().int().positive(),
+  status: z.enum(["SUCCESS", "FAILED"]),
+  reference: z.string(),
+  paidAt: z.number(),
+});
+
 export const DataSchema = z.object({
+  invoices: z.array(InvoiceSchema).default([]),
+  payments: z.array(PaymentSchema).default([]),
   visits: z.array(VisitSchema).default([]),
   prescriptions: z.array(PrescriptionSchema).default([]),
   audit: z.array(AuditSchema).default([]),
@@ -127,6 +160,9 @@ export type Visit = z.infer<typeof VisitSchema>;
 export type RxItem = z.infer<typeof RxItemSchema>;
 export type Prescription = z.infer<typeof PrescriptionSchema>;
 export type AuditEntry = z.infer<typeof AuditSchema>;
+export type InvoiceLine = z.infer<typeof InvoiceLineSchema>;
+export type Invoice = z.infer<typeof InvoiceSchema>;
+export type Payment = z.infer<typeof PaymentSchema>;
 export type Doctor = z.infer<typeof DoctorSchema>;
 export type Schedule = z.infer<typeof ScheduleSchema>;
 export type PreVisit = z.infer<typeof PreVisitSchema>;

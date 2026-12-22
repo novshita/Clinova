@@ -1,4 +1,5 @@
 import type { Result } from "./booking";
+import { createInvoice } from "./billing";
 import { latestRx } from "./rx";
 import { DEMO_PATIENT_ID, DEMO_PATIENT_NAME } from "./seed";
 import { localDate } from "./slots";
@@ -170,7 +171,8 @@ export function completeToken(d: Data, tokenId: string, now: number): Result {
   const rx = visit && latestRx(d, visit.id);
   if (rx?.status === "DRAFT" && rx.items.length) return fail("BAD_STATE", "Issue the prescription (or remove its medicines) before finishing the visit.");
   const next = setStatus(patch(d, tokenId, { status: "COMPLETED", completedAt: now }), t.doctorId, "AVAILABLE");
-  return { ok: true, data: { ...next, visits: next.visits.map((v) => (v.tokenId === tokenId ? { ...v, completedAt: now } : v)) } };
+  const finished = { ...next, visits: next.visits.map((v) => (v.tokenId === tokenId ? { ...v, completedAt: now } : v)) };
+  return { ok: true, data: visit ? createInvoice(finished, visit.id, now) : finished }; // finishing a visit raises its invoice
 }
 
 /** A called patient who does not show: first miss -> recall list, second miss -> no-show. */

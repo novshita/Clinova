@@ -1,11 +1,12 @@
 "use client";
 import { create } from "zustand";
 import { cancelAppointment, confirmLock, lockSlot, rescheduleAppointment, type Result } from "./booking";
+import * as b from "./billing";
 import * as q from "./queue";
 import * as rx from "./rx";
 import { DEMO_PATIENT_ID, DEMO_PATIENT_NAME, SAMPLE_PATIENTS, seedData } from "./seed";
 import { localDate } from "./slots";
-import { DataSchema, type Data, type DoctorStatus, type Prescription, type PreVisit } from "./types";
+import { DataSchema, type Data, type DoctorStatus, type InvoiceLine, type Prescription, type PreVisit } from "./types";
 
 export type Role = "patient" | "reception" | "doctor";
 const ROLE_KEY = "clinova:role"; // per tab (sessionStorage) so one browser can show three roles side by side
@@ -89,6 +90,10 @@ export const actions = {
   skip: (tokenId: string) => mutate((d) => q.skipToken(d, tokenId)),
   recall: (tokenId: string) => mutate((d, now) => q.recallToken(d, tokenId, now)),
   setStatus: (doctorId: string, status: DoctorStatus) => mutate((d) => q.setDoctorStatus(d, doctorId, status)),
+  // billing
+  addInvoiceLine: (invoiceId: string, line: InvoiceLine) => mutate((d) => b.addLine(d, invoiceId, line)),
+  pay: (i: b.PayInput) => mutate((d, now) => b.recordPayment(d, i, now)),
+
   // consultation and prescriptions
   saveWork: (visitId: string, w: rx.Work) => mutate((d, now) => rx.saveWork(d, visitId, w, now)),
   issueRx: (visitId: string, w: rx.Work) =>

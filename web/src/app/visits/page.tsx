@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { InvoiceStatus, InvoiceTable } from "@/components/InvoiceCard";
 import { btn } from "@/components/queue-ui";
+import { invoiceForVisit } from "@/lib/billing";
 import { downloadRxPdf } from "@/lib/pdf";
 import { latestIssued } from "@/lib/rx";
 import { patientId, useStore } from "@/lib/store";
@@ -26,6 +28,7 @@ export default function MyVisits() {
       {visits.map((v) => {
         const doc = data.doctors.find((d) => d.id === v.doctorId);
         const rx = latestIssued(data, v.id);
+        const inv = invoiceForVisit(data, v.id);
         return (
           <section key={v.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
             <div>
@@ -45,6 +48,13 @@ export default function MyVisits() {
                 </div>
               </>
             ) : v.completedAt ? <p className="text-sm text-slate-500">No prescription for this visit.</p> : null}
+            {inv && (
+              <div className="space-y-2 border-t border-slate-100 pt-3">
+                <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Bill</h3><InvoiceStatus status={inv.status} /></div>
+                <InvoiceTable inv={inv} />
+                {inv.status !== "PAID" && <p className="text-xs text-slate-500">Pay at the reception desk.</p>}
+              </div>
+            )}
             {v.followUpDate && <p className="text-sm">📅 Follow-up on <strong>{v.followUpDate}</strong></p>}
           </section>
         );

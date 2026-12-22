@@ -5,7 +5,7 @@ import { actions, useStore, type Role } from "@/lib/store";
 
 const NAV: Record<Role, [href: string, label: string][]> = {
   patient: [["/", "Find a doctor"], ["/appointments", "My appointments"], ["/track", "Live tracker"], ["/visits", "My visits"]],
-  reception: [["/reception", "Clinic board"]],
+  reception: [["/reception", "Clinic board"], ["/reception/billing", "Billing"], ["/reception/report", "Daily report"]],
   doctor: [["/doctor", "My queue"]],
 };
 const HOME: Record<Role, string> = { patient: "/", reception: "/reception", doctor: "/doctor" };

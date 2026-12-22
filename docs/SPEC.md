@@ -2,6 +2,8 @@
 
 Version 0.1 (draft)
 
+> **Scope note.** This specification describes the full-stack target. The current repository implements the frontend only, with browser storage standing in for the API, database, Redis and WebSocket layers (sections 5.4, 6, 7 and parts of 11), and with the AI helpers (section 10) deferred. See the README for what is built.
+
 ---
 
 ## 1. Overview

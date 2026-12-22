@@ -1,164 +1,83 @@
 # Clinova
 
-A real-time clinic flow system that connects **patients**, **reception**, and **doctors** through one live view of bookings, tokens, doctor availability, prescriptions, and billing.
+A real-time clinic flow demo that connects **patients**, **reception**, and **doctors** through one live view of bookings, tokens, doctor availability, prescriptions, and (soon) billing.
 
-> **Demo project.** Clinova uses synthetic data only. It is not a medical device and does not give medical advice. AI features never diagnose or prescribe; every prescription requires a doctor's explicit approval.
+> **Demo project.** Clinova uses synthetic data only. It is not a medical device and does not give medical advice. The medicine catalog and interaction rules are made up for the demo.
 
----
+## Scope
 
-## Why this exists
+Clinova is currently a **frontend-only** app. There is no server or database: all data lives in the browser (`localStorage`) and screens in different tabs of the same browser stay in sync. The backend and the AI helpers in [`docs/SPEC.md`](docs/SPEC.md) are deferred. Every state change goes through one small store layer, so a real API can replace it later without rewriting the screens.
 
-Clinics lose time and patience on the same daily problems:
+## What works today
 
-- Patients cannot see which doctors are free, so they call or queue blindly.
-- Waiting times are a guess, so people arrive too early or miss their turn.
-- Receptionists juggle phone calls, walk-ins, billing, and reschedules at once.
-- Doctors lack a quick view of the queue, patient history, and allergies.
-- Prescriptions are hard to read, and patients forget doses and follow-ups.
-
-Clinova gives each role one screen that stays in sync with the others.
-
----
-
-## Core features
-
-### Patient
-- Search doctors by specialty, language, and live availability
-- Book, reschedule, or cancel; or take a digital walk-in token
-- Live token tracker with estimated wait range
-- Pre-visit form (symptoms, allergies, current medicines)
-- Prescriptions, bills, and follow-up dates in one place
-- Plain-language prescription view with medicine reminders
-
-### Reception
-- Live board of all doctors: status, queue length, delays
-- Issue tokens for walk-ins, handle emergencies and no-shows
-- Waitlist backfill when a slot is cancelled
-- One-click billing and daily report
-- Waiting-room display mode (TV screen)
-
-### Doctor
-- Today's queue with reason for visit and allergy flags
-- Status control: Available, In consultation, Break, Emergency, Off
-- "Call next patient" button that updates every screen
-- Consultation view: history, notes, prescription builder
-- Medicine search with dose presets plus allergy and interaction warnings
-- Prescription PDF with QR code
-
-### AI helpers (optional phase)
-- Patient assistant that books and reschedules through tool calls, with confirmation
-- Doctor scribe that drafts a prescription from short notes, pending doctor approval
-- Reception assistant that answers questions from live data
-
----
+| Phase | Status | What it covers |
+|---|---|---|
+| 1. Booking | Done | Doctor search by specialty, language and date; slot picker with a 2-minute hold; pre-visit form; book, reschedule, cancel |
+| 2. Live queue | Done | Walk-in, appointment and emergency tokens; priority ordering; call next; skip and recall; wait-time estimate; reception board, doctor screen, patient tracker, TV display |
+| 3. Consultation | Done | Visit notes and vitals; medicine search with dose presets; allergy, interaction and duplicate warnings that must be acknowledged; immutable prescription versions; English and Hindi plain-language text; PDF with QR code; patient "My visits" |
+| 4. Billing | Planned | Invoices and a mock payment |
+| 5. Waitlist and notifications | Planned | Waitlist backfill offers, reminders, in-app inbox |
+| 6. Polish | Planned | Mobile layouts, accessibility pass, demo script and video |
+| AI helpers | Deferred | Needs a backend |
 
 ## Tech stack
 
-| Layer | Choice |
-|---|---|
-| Frontend | Next.js, TypeScript, Tailwind CSS, Framer Motion, TanStack Query, Zustand |
-| Backend | NestJS (or FastAPI), REST plus WebSockets |
-| Database | PostgreSQL with Prisma (or SQLAlchemy) |
-| Cache and locks | Redis (slot locks, queue state, pub/sub) |
-| Real time | Socket.io |
-| Documents | PDF generation for prescriptions and invoices |
-| Notifications | Twilio or WhatsApp sandbox |
-| Payments | Razorpay or Stripe in test mode |
-| Testing | Vitest/Jest, Playwright |
-| CI/CD | GitHub Actions |
-
----
-
-## Repository structure
-
-```
-clinova/
-  apps/
-    web/              # Next.js: patient, reception, doctor, display screens
-    api/              # NestJS API and WebSocket gateway
-  packages/
-    ui/               # Shared components and design tokens
-    types/            # Shared TypeScript types and validation schemas
-  docs/
-    SPEC.md           # Full specification
-  docker-compose.yml  # Postgres and Redis
-  README.md
-```
-
----
+Next.js 16 (App Router, client-rendered screens), React 19, TypeScript, Tailwind CSS 4, Zustand, Zod. Tests: Vitest (unit) and Playwright (browser). PDF: jsPDF with `qrcode`.
 
 ## Getting started
 
-### Prerequisites
-- Node.js 20+
-- Docker (for PostgreSQL and Redis)
-- pnpm
-
-### Setup
+Requires Node.js 20+.
 
 ```bash
-# 1. Install dependencies
-pnpm install
-
-# 2. Start database and cache
-docker compose up -d
-
-# 3. Configure environment
-cp .env.example .env
-
-# 4. Run migrations and seed synthetic data
-pnpm --filter api prisma migrate dev
-pnpm --filter api seed
-
-# 5. Start everything
-pnpm dev
+cd web
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-The web app runs at `http://localhost:3000` and the API at `http://localhost:4000`.
+### Try the demo
 
-### Demo accounts (created by the seed script)
+1. Open the app and use **Viewing as** in the header to switch between Patient, Reception and Doctor. The role is kept per tab, so open one tab per role.
+2. **Reception:** click *Add sample patients*, or issue a walk-in token and tick *This is the demo patient*.
+3. **Doctor:** *Call next patient*, then *Start consultation*, build a prescription, issue it, and finish the visit.
+4. **Patient:** *Live tracker* shows your position and wait range; *My visits* shows the prescription in English or Hindi and a PDF download.
+5. Open **TV display** from the header for the waiting-room screen.
 
-| Role | Email | Password |
-|---|---|---|
-| Patient | patient@demo.test | demo1234 |
-| Receptionist | reception@demo.test | demo1234 |
-| Doctor | doctor@demo.test | demo1234 |
-| Admin | admin@demo.test | demo1234 |
+There are no logins: the role switcher replaces them. Everything is stored in your browser, so clearing site data resets the demo.
 
----
+### Tests
 
-## Build phases
+```bash
+npm test             # unit tests: booking rules, queue engine, prescription logic
+npm run test:e2e     # browser tests; builds the app and starts it on port 3100
+```
 
-| Phase | Goal | Done when |
-|---|---|---|
-| 1. Foundation | Auth, roles, doctors, schedules, booking | No double-booking possible under concurrent requests |
-| 2. Token engine | Queues, priorities, doctor status, live updates, display screen | Queue state matches on all open screens within 1 second |
-| 3. Doctor workflow | Consultation view, prescription builder, PDF | A doctor can finish a visit and issue a prescription end to end |
-| 4. Billing | Invoices, test-mode payment | Visit generates an invoice and payment updates status |
-| 5. Notifications | Reminders, waitlist backfill | Cancelled slot is offered to the waitlist automatically |
-| 6. AI helpers | Patient assistant, doctor scribe | All AI actions are logged and gated by approval |
-| 7. Polish | Mobile, accessibility, seed data, demo video | Lighthouse accessibility 95+, demo script runs cleanly |
+The first browser run needs Chromium: `npx playwright install chromium`.
 
-Start with phases 1 to 3. They already make a complete, demoable product.
+## Repository layout
 
----
+```
+docs/SPEC.md           Product and technical specification (full-stack target)
+web/
+  src/app/             Screens: patient, reception, doctor, display, verify
+  src/components/      Shared UI
+  src/lib/
+    booking.ts         Slot locking, booking, reschedule (pure functions)
+    queue.ts           Token ordering, call/skip/recall, wait estimates
+    rx.ts              Prescription warnings, versions, plain-language text
+    store.ts           Browser store, cross-tab sync, action layer
+  e2e/                 Playwright tests
+```
 
-## Safety and privacy
+The booking, queue and prescription rules are pure functions over one data object, which is why they are unit tested without a browser.
 
-- Synthetic data only; no real patient information
-- Role-based access control (patient, receptionist, doctor, admin)
-- Encrypted sensitive fields and audit logs for every read or write of clinical data
-- AI never diagnoses, never prescribes autonomously, and escalates emergency keywords
-- Clear on-screen disclaimer that this is a demo
+## Known limits
 
----
-
-## Documentation
-
-See [`docs/SPEC.md`](docs/SPEC.md) for the full specification: roles and permissions, data model, token algorithm, API surface, real-time events, AI tool definitions, and acceptance criteria.
-
----
+- "Real time" means tabs in one browser. Two devices do not sync.
+- Double-booking is prevented within one browser's storage, using the Web Locks API across tabs. There is one demo patient identity, so two different patients racing is covered by a unit test, not a browser test.
+- There are no real accounts, encryption, or server-side audit trail; the audit log is recorded but has no screen yet.
+- The PDF is English only (its built-in fonts cannot draw Devanagari). The QR code opens a verification page that reads the same browser's data.
+- The demo clock is real time: a queue only exists for today, and visits take seconds, so wait estimates are floored at 2 minutes once enough visits are completed.
 
 ## License
 
-MIT (adjust as needed).
+Not chosen yet.

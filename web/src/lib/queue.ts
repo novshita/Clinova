@@ -1,7 +1,8 @@
 import type { Result } from "./booking";
+import { latestRx } from "./rx";
 import { DEMO_PATIENT_ID, DEMO_PATIENT_NAME } from "./seed";
 import { localDate } from "./slots";
-import type { Data, DoctorStatus, Token } from "./types";
+import type { Data, DoctorStatus, Token, Visit } from "./types";
 
 export const GRACE_MS = 15 * 60_000; // appointment keeps its place this long after its slot
 export const CALL_TIMEOUT_MS = 3 * 60_000; // called patient must show up within this
@@ -149,16 +150,27 @@ export function callNext(d: Data, doctorId: string, now: number): Result<{ token
   return { ok: true, data: patch(d, next.id, token), token };
 }
 
-export function startConsultation(d: Data, tokenId: string, now: number): Result {
+export function startConsultation(d: Data, tokenId: string, now: number): Result<{ visit: Visit }> {
   const t = find(d, tokenId);
   if (!t || t.status !== "CALLED") return fail("BAD_STATE", "Call the patient first.");
-  return { ok: true, data: setStatus(patch(d, tokenId, { status: "IN_CONSULTATION", startedAt: now }), t.doctorId, "IN_CONSULTATION") };
+  const pre = d.appointments.find((a) => a.id === t.appointmentId)?.preVisit;
+  const visit: Visit = {
+    id: crypto.randomUUID(), tokenId, patientId: t.patientId, patientName: t.patientName, doctorId: t.doctorId, date: t.date,
+    symptoms: t.reason, notes: "", vitals: { bp: "", pulse: "", temp: "", weight: "" }, followUpDate: "",
+    allergies: t.allergies, currentMedicines: pre?.medicines ?? "", startedAt: now,
+  };
+  const next = setStatus(patch(d, tokenId, { status: "IN_CONSULTATION", startedAt: now }), t.doctorId, "IN_CONSULTATION");
+  return { ok: true, data: { ...next, visits: [...next.visits, visit] }, visit };
 }
 
 export function completeToken(d: Data, tokenId: string, now: number): Result {
   const t = find(d, tokenId);
   if (!t || t.status !== "IN_CONSULTATION") return fail("BAD_STATE", "No consultation in progress.");
-  return { ok: true, data: setStatus(patch(d, tokenId, { status: "COMPLETED", completedAt: now }), t.doctorId, "AVAILABLE") };
+  const visit = d.visits.find((v) => v.tokenId === tokenId);
+  const rx = visit && latestRx(d, visit.id);
+  if (rx?.status === "DRAFT" && rx.items.length) return fail("BAD_STATE", "Issue the prescription (or remove its medicines) before finishing the visit.");
+  const next = setStatus(patch(d, tokenId, { status: "COMPLETED", completedAt: now }), t.doctorId, "AVAILABLE");
+  return { ok: true, data: { ...next, visits: next.visits.map((v) => (v.tokenId === tokenId ? { ...v, completedAt: now } : v)) } };
 }
 
 /** A called patient who does not show: first miss -> recall list, second miss -> no-show. */

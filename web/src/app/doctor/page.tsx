@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { btn, btnPrimary, mmss, StatusBadge, TokenLine, useRun } from "@/components/queue-ui";
 import { CALL_TIMEOUT_MS, queueFor, skippedFor } from "@/lib/queue";
 import { localDate } from "@/lib/slots";
@@ -10,6 +12,7 @@ const SETTABLE: [DoctorStatus, string][] = [["AVAILABLE", "✔ Available"], ["BR
 export default function DoctorScreen() {
   const { data, now, doctorId } = useStore();
   const { run, alert } = useRun();
+  const router = useRouter();
   if (!data) return <p className="text-slate-500">Loading…</p>;
   const doc = data.doctors.find((d) => d.id === doctorId) ?? data.doctors[0];
   const today = localDate(now);
@@ -54,7 +57,15 @@ export default function DoctorScreen() {
             <TokenLine t={room} />
             <p className="text-sm text-amber-800">Skipped automatically in {mmss(CALL_TIMEOUT_MS - (now - (room.calledAt ?? now)))} if they do not arrive.</p>
             <div className="flex gap-2">
-              <button className={btnPrimary} onClick={() => run(actions.start(room.id))}>Start consultation</button>
+              <button
+                className={btnPrimary}
+                onClick={async () => {
+                  const r = await run(actions.start(room.id));
+                  if (r.ok) router.push(`/doctor/visit/${r.visit.id}`);
+                }}
+              >
+                Start consultation
+              </button>
               <button className={btn} onClick={() => run(actions.skip(room.id))}>Skip (no-show)</button>
             </div>
           </>
@@ -63,7 +74,10 @@ export default function DoctorScreen() {
           <>
             <h2 className="font-semibold">In consultation · {mmss(now - (room.startedAt ?? now))}</h2>
             <TokenLine t={room} />
-            <button className={btnPrimary} onClick={() => run(actions.complete(room.id))}>Complete visit</button>
+            {(() => {
+              const visit = data.visits.find((v) => v.tokenId === room.id);
+              return visit && <Link href={`/doctor/visit/${visit.id}`} className={`${btnPrimary} inline-block`}>Open consultation</Link>;
+            })()}
           </>
         )}
       </section>

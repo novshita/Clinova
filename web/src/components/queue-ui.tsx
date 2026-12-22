@@ -41,9 +41,10 @@ export function TokenLine({ t, extra }: { t: Token; extra?: React.ReactNode }) {
 /** Runs an action and keeps its error message (if any) for display. */
 export function useRun() {
   const [error, setError] = useState("");
-  const run = async (p: Promise<Result<object>>) => {
+  const run = async <T extends object>(p: Promise<Result<T>>) => {
     const r = await p;
     setError(r.ok ? "" : r.message);
+    return r;
   };
   const alert = error ? (
     <p role="alert" className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800">{error}</p>

@@ -61,7 +61,60 @@ export const TokenSchema = z.object({
   recallAfter: z.array(z.string()).default([]), // the two tokens it must wait behind, fixed at recall time
 });
 
+export const VisitSchema = z.object({
+  id: z.string(),
+  tokenId: z.string(),
+  patientId: z.string().optional(),
+  patientName: z.string(),
+  doctorId: z.string(),
+  date: z.string(),
+  symptoms: z.string(),
+  notes: z.string().default(""),
+  vitals: z.object({ bp: z.string(), pulse: z.string(), temp: z.string(), weight: z.string() }).default({ bp: "", pulse: "", temp: "", weight: "" }),
+  allergies: z.string(),
+  currentMedicines: z.string(),
+  followUpDate: z.string().default(""),
+  startedAt: z.number(),
+  completedAt: z.number().optional(),
+});
+
+export const RxItemSchema = z.object({
+  medicineId: z.string(),
+  strength: z.string(),
+  qty: z.number().positive(), // tablets/capsules, or ml for syrup
+  frequency: z.enum(["OD", "BD", "TDS", "SOS"]),
+  timing: z.enum(["AFTER_FOOD", "BEFORE_FOOD", "ANY"]),
+  durationDays: z.number().int().positive(),
+  notes: z.string().default(""),
+  plain: z.object({ en: z.string(), hi: z.string() }).optional(), // frozen when issued
+});
+
+export const PrescriptionSchema = z.object({
+  id: z.string(),
+  visitId: z.string(),
+  doctorId: z.string(),
+  version: z.number(),
+  status: z.enum(["DRAFT", "ISSUED"]),
+  items: z.array(RxItemSchema),
+  ackedWarnings: z.array(z.string()),
+  createdAt: z.number(),
+  issuedAt: z.number().optional(),
+});
+
+export const AuditSchema = z.object({
+  id: z.string(),
+  at: z.number(),
+  actor: z.string(),
+  action: z.string(),
+  entity: z.string(),
+  entityId: z.string(),
+  detail: z.string(),
+});
+
 export const DataSchema = z.object({
+  visits: z.array(VisitSchema).default([]),
+  prescriptions: z.array(PrescriptionSchema).default([]),
+  audit: z.array(AuditSchema).default([]),
   tokens: z.array(TokenSchema).default([]),
   doctors: z.array(DoctorSchema),
   schedules: z.array(ScheduleSchema),
@@ -70,6 +123,10 @@ export const DataSchema = z.object({
 
 export type DoctorStatus = z.infer<typeof DoctorStatusSchema>;
 export type Token = z.infer<typeof TokenSchema>;
+export type Visit = z.infer<typeof VisitSchema>;
+export type RxItem = z.infer<typeof RxItemSchema>;
+export type Prescription = z.infer<typeof PrescriptionSchema>;
+export type AuditEntry = z.infer<typeof AuditSchema>;
 export type Doctor = z.infer<typeof DoctorSchema>;
 export type Schedule = z.infer<typeof ScheduleSchema>;
 export type PreVisit = z.infer<typeof PreVisitSchema>;

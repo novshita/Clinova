@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { actions, useStore, type Role } from "@/lib/store";
 
 const NAV: Record<Role, [href: string, label: string][]> = {
-  patient: [["/", "Find a doctor"], ["/appointments", "My appointments"], ["/track", "Live tracker"]],
+  patient: [["/", "Find a doctor"], ["/appointments", "My appointments"], ["/track", "Live tracker"], ["/visits", "My visits"]],
   reception: [["/reception", "Clinic board"]],
   doctor: [["/doctor", "My queue"]],
 };

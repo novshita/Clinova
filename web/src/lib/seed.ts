@@ -31,4 +31,4 @@ const schedules: Schedule[] = doctors.flatMap((d) =>
     ]),
 );
 
-export const seedData = (): Data => ({ doctors, schedules, appointments: [], tokens: [] });
+export const seedData = (): Data => ({ doctors, schedules, appointments: [], tokens: [], visits: [], prescriptions: [], audit: [] });

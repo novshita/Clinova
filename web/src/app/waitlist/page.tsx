@@ -21,11 +21,11 @@ export default function Waitlist() {
   return (
     <div className="space-y-8 max-w-2xl">
       <PageTitle>Waitlist</PageTitle>
-      <h1 className="text-2xl font-semibold">Waitlist</h1>
+      <h1 className="text-4xl">Waitlist</h1>
       {alert}
 
       {offers.map((o) => (
-        <section key={o.id} className="rounded-xl border-2 border-teal-600 bg-teal-50 p-4 space-y-3" aria-live="polite">
+        <section key={o.id} className="rounded-xl border-2 border-accent bg-teal-50 p-4 space-y-3" aria-live="polite">
           <h2 className="font-semibold">★ A slot opened up</h2>
           <p>{doc(o.doctorId)?.name}, {o.slotStart.slice(0, 10)} at {o.slotStart.slice(11)}</p>
           <p className="text-sm text-amber-900" role="timer">Held for you: {mmss(o.expiresAt - now)}</p>

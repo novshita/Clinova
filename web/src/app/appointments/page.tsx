@@ -14,7 +14,7 @@ export default function Appointments() {
   return (
     <div className="space-y-6">
       <PageTitle>My appointments</PageTitle>
-      <h1 className="text-2xl font-semibold">My appointments</h1>
+      <h1 className="text-4xl">My appointments</h1>
       {mine.length === 0 && <p className="text-slate-600">No upcoming appointments.</p>}
       <ul className="space-y-3">
         {mine.map((a) => {
@@ -28,7 +28,7 @@ export default function Appointments() {
               </div>
               <div className="flex gap-2">
                 <button
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:border-teal-600"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:border-accent"
                   onClick={() => { actions.setRescheduleId(a.id); router.push(`/doctors/${a.doctorId}`); }}
                 >
                   Reschedule

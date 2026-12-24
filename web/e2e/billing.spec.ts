@@ -23,7 +23,7 @@ test("finishing a visit raises an invoice; reception collects it; patient and re
   await reception.getByLabel("Qty").fill("2");
   await reception.getByLabel("Price (₹)").fill("100");
   await reception.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(reception.getByText("₹735")).toBeVisible(); // 700 + 5%
+  await expect(reception.getByText("₹735").first()).toBeVisible(); // 700 + 5%
 
   const take = reception.getByRole("group", { name: "Take payment for Demo Patient" });
 
@@ -39,7 +39,7 @@ test("finishing a visit raises an invoice; reception collects it; patient and re
   await reception.getByRole("button", { name: "Continue to card payment" }).click();
   await reception.getByRole("button", { name: "Simulate declined" }).click();
   await expect(reception.getByText(/Declined: ₹735 by card/)).toBeVisible();
-  await expect(reception.getByText("Unpaid")).toBeVisible();
+  await expect(reception.getByText("Unpaid").first()).toBeVisible();
 
   // approved card: paid, and it moves to the Paid list
   await take.getByRole("button", { name: "Card" }).click();

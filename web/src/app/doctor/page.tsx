@@ -27,7 +27,7 @@ export default function DoctorScreen() {
       <PageTitle>My queue</PageTitle>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold">My queue</h1>
+          <h1 className="text-4xl">My queue</h1>
           <label className="text-sm">
             <span className="sr-only">Acting as doctor</span>
             <select className="rounded-lg border border-slate-300 bg-white px-2 py-1" value={doc.id} onChange={(e) => actions.setDoctorId(e.target.value)}>

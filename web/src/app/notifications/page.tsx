@@ -13,7 +13,7 @@ export default function Notifications() {
     <div className="space-y-6 max-w-2xl">
       <PageTitle>Notifications</PageTitle>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Notifications</h1>
+        <h1 className="text-4xl">Notifications</h1>
         <button className={btn} disabled={!unread} onClick={() => actions.markAllRead()}>Mark all read</button>
       </div>
       <p className="text-sm text-slate-600">In-app only. SMS and WhatsApp would need a backend.</p>
@@ -22,7 +22,7 @@ export default function Notifications() {
         {mine.map((n) => (
           <li key={n.id} className={`rounded-xl border p-3 ${n.read ? "border-slate-200 bg-white" : "border-teal-300 bg-teal-50"}`}>
             <div className="flex items-baseline justify-between gap-3">
-              <p className="font-semibold text-sm">{!n.read && <span className="text-teal-800">● New · </span>}{n.title}</p>
+              <p className="font-semibold text-sm">{!n.read && <span className="text-accent">● New · </span>}{n.title}</p>
               <time className="text-xs text-slate-600" dateTime={new Date(n.createdAt).toISOString()}>{new Date(n.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</time>
             </div>
             <p className="text-sm text-slate-700">{n.body}</p>

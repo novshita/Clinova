@@ -2,6 +2,7 @@
 import PageTitle from "@/components/PageTitle";
 import Link from "next/link";
 import { useState } from "react";
+import { btn, btnPrimary } from "@/components/queue-ui";
 import DatePicker from "@/components/DatePicker";
 import { getSlots } from "@/lib/booking";
 import { useStore } from "@/lib/store";
@@ -18,11 +19,11 @@ export default function Home() {
     .filter((d) => (!specialty || d.specialty === specialty) && (!language || d.languages.includes(language)))
     .map((d) => ({ d, open: getSlots(data, d.id, date, now).filter((s) => s.state === "open") }));
 
-  const select = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+  const select = "min-w-48";
   return (
     <div className="space-y-6">
       <PageTitle>Find a doctor</PageTitle>
-      <h1 className="text-2xl font-semibold">Find a doctor</h1>
+      <h1 className="text-4xl">Find a doctor</h1>
       <div className="flex flex-wrap gap-3">
         <label className="text-sm">
           <span className="sr-only">Specialty</span>
@@ -41,18 +42,26 @@ export default function Home() {
       </div>
       <DatePicker />
       {rows.length === 0 && <p className="text-slate-600">No doctors match those filters.</p>}
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map(({ d, open }) => (
-          <li key={d.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-            <div>
-              <h2 className="font-semibold">{d.name}</h2>
-              <p className="text-sm text-slate-600">{d.specialty} · {d.languages.join(", ")}</p>
+          <li key={d.id} className={`rounded-xl border bg-white p-5 space-y-4 ${open.length ? "border-slate-200" : "border-dashed border-slate-300"}`}>
+            <div className="flex items-center gap-3.5">
+              <span aria-hidden className="grid size-14 flex-none place-items-center rounded-full bg-accent-tint font-display text-xl font-extrabold text-accent">
+                {d.name.replace("Dr. ", "").split(" ").map((w) => w[0]).join("")}
+              </span>
+              <div>
+                <h2 className="text-xl">{d.name}</h2>
+                <p className="text-slate-600">{d.specialty}</p>
+              </div>
             </div>
-            <p className="text-sm">
-              {open.length ? <span className="text-teal-800">{open.length} open slots</span> : <span className="text-slate-600">No open slots this day</span>}
+            <ul className="flex flex-wrap gap-2" aria-label="Languages">
+              {d.languages.map((l) => <li key={l} className="rounded-full border-[1.5px] border-slate-300 px-3 py-0.5 text-sm font-semibold">{l}</li>)}
+            </ul>
+            <p>
+              {open.length ? <><span className="font-display text-3xl font-extrabold text-accent">{open.length}</span> <span className="font-bold">open slots</span></> : <span className="font-bold text-slate-600">No open slots this day</span>}
               {open.length > 0 && <span className="text-slate-600"> · next {open[0].start.slice(11)}</span>}
             </p>
-            <Link href={`/doctors/${d.id}`} className="inline-block rounded-lg bg-teal-700 px-3 py-1.5 text-sm text-white hover:bg-teal-800">
+            <Link href={`/doctors/${d.id}`} className={`${open.length ? btnPrimary : btn}`}>
               View slots
             </Link>
           </li>

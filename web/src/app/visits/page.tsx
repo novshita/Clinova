@@ -19,10 +19,10 @@ export default function MyVisits() {
     <div className="space-y-6 max-w-2xl">
       <PageTitle>My visits</PageTitle>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">My visits</h1>
+        <h1 className="text-4xl">My visits</h1>
         <div role="group" aria-label="Prescription language" className="flex gap-1">
           {([["en", "English"], ["hi", "हिंदी"]] as const).map(([l, label]) => (
-            <button key={l} aria-pressed={lang === l} className={`${btn} ${lang === l ? "!border-teal-700 !bg-teal-700 text-white" : ""}`} onClick={() => setLang(l)}>{label}</button>
+            <button key={l} aria-pressed={lang === l} className={`${btn} ${lang === l ? "!border-accent !bg-accent text-white" : ""}`} onClick={() => setLang(l)}>{label}</button>
           ))}
         </div>
       </div>

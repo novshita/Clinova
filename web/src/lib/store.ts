@@ -94,6 +94,8 @@ const patientId = DEMO_PATIENT_ID;
 export const actions = {
   lock: (doctorId: string, slotStart: string) => mutate((d, now) => lockSlot(d, { doctorId, slotStart, patientId }, now)),
   confirm: (appointmentId: string, preVisit: PreVisit) => mutate((d, now) => confirmLock(d, { appointmentId, patientId, preVisit }, now)),
+  // dropping your own unconfirmed hold: no notification, no waitlist offer
+  releaseLock: (id: string) => mutate((d) => ({ ok: true as const, data: { ...d, appointments: d.appointments.filter((a) => !(a.id === id && a.status === "LOCKED" && a.patientId === patientId)) } })),
   cancel: (id: string) => mutate((d, now) => w.cancelAndRelease(d, { id, patientId }, now)),
   reschedule: (id: string, slotStart: string) => mutate((d, now) => w.rescheduleAndRelease(d, { id, patientId, slotStart }, now)),
   staffCancel: (id: string) => mutate((d, now) => w.cancelAndRelease(d, { id }, now)), // reception may cancel any appointment

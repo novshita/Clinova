@@ -1,18 +1,122 @@
 @import "tailwindcss";
 
+/* Clinova design system: mint paper, deep teal ink, saffron warmth.
+   The palette scales below remap Tailwind's names, so existing classes pick up the new look. */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), var(--font-devanagari), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.25rem;
+
+  --color-slate-50: #f3f7f6;
+  --color-slate-100: #e6eded;
+  --color-slate-200: #cbd8d6;
+  --color-slate-300: #a9bcbd;
+  --color-slate-400: #6b8084;
+  --color-slate-500: #4a5e63;
+  --color-slate-600: #4a5e63;
+  --color-slate-700: #2f4348;
+  --color-slate-800: #1f3338;
+  --color-slate-900: #14262b;
+
+  --color-teal-50: #eaf5f3;
+  --color-teal-100: #d6eeeb;
+  --color-teal-200: #a9d8d3;
+  --color-teal-300: #6fb8b0;
+
+  --color-amber-50: #fff7e0;
+  --color-amber-100: #fff0cc;
+  --color-amber-300: #e0a92e;
+  --color-amber-400: #e0a92e;
+  --color-amber-700: #7a2a00;
+  --color-amber-800: #7a2a00;
+  --color-amber-900: #7a2a00;
+  --color-emerald-50: #eaf6ee;
+  --color-emerald-100: #d5eedc;
+  --color-emerald-200: #8cc9a0;
+  --color-emerald-900: #1b5430;
+  --color-sky-50: #eaf3fc;
+  --color-sky-100: #d3e6fa;
+  --color-sky-200: #8db4e6;
+  --color-sky-900: #123f7a;
+  --color-red-50: #fdeceb;
+  --color-red-100: #fbe0de;
+  --color-red-200: #e8a8a4;
+  --color-red-300: #b3261e;
+  --color-red-700: #8f1d17;
+  --color-red-800: #8f1d17;
+  --color-red-900: #8f1d17;
 }
+
+:root {
+  --accent: #0b5f5f;
+  --accent-tint: #d6eeeb;
+}
+/* each role swaps only its accent */
+[data-role="reception"] { --accent: #3a3f8c; --accent-tint: #e5e6f6; }
+[data-role="doctor"] { --accent: #25603a; --accent-tint: #dcefe2; }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: #f3f7f6;
+  color: #14262b;
+  font-family: var(--font-figtree), var(--font-devanagari), system-ui, sans-serif;
+}
+h1, h2, h3 {
+  font-family: var(--font-bricolage), var(--font-figtree), sans-serif;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  font-weight: 800;
 }
 
-/* a clear focus ring for keyboard users on every control (WCAG 2.4.7) */
-:focus-visible {
-  outline: 3px solid #0f766e;
-  outline-offset: 2px;
+/* firm 1.5px outlines carry structure instead of shadows */
+.border { border-width: 1.5px; }
+.border-2 { border-width: 2px; }
+
+/* 48px controls with a visible edge (3:1 against white) */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  min-height: 3rem;
+  border: 1.5px solid #6b8084;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding-inline: 0.875rem;
 }
+textarea { padding-block: 0.625rem; }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+
+/* focus ring that works on white, tinted and accent surfaces */
+:focus-visible {
+  outline: 3px solid #14262b;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* status chips: icon + word + colour, never colour alone */
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.875rem; padding: 0 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.875rem; border: 1.5px solid transparent; white-space: nowrap; }
+.chip-wait { background: #e6eded; color: #2f4348; border-color: #a9bcbd; }
+.chip-called { background: #ffe3a0; color: #4d3200; border-color: #e0a92e; }
+.chip-consult { background: #d3e6fa; color: #123f7a; border-color: #8db4e6; }
+.chip-done { background: #d5eedc; color: #1b5430; border-color: #8cc9a0; }
+.chip-skip { background: #fff; color: #3d4b50; border: 1.5px dashed #6b8084; }
+.chip-emerg { background: #b3261e; color: #fff; }
+.chip-warn { background: #fff0cc; color: #7a2a00; border-color: #e0a92e; }
+
+/* the token stub: notched ticket with a perforated divider, shared by patient, reception and TV */
+.stub { width: 100%; position: relative; display: flex; align-items: stretch; background: #fff; border: 1.5px solid #cbd8d6; border-radius: 1.125rem; }
+.stub::before, .stub::after { content: ""; position: absolute; left: 4.5rem; width: 1.25rem; height: 1.25rem; margin-left: -0.625rem; border-radius: 50%; background: #fff; border: 1.5px solid #cbd8d6; box-sizing: border-box; }
+.stub::before { top: -0.7rem; clip-path: inset(50% 0 0 0); }
+.stub::after { bottom: -0.7rem; clip-path: inset(0 0 50% 0); }
+.stub-num { width: 4.5rem; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px dashed #9db0b2; border-radius: 1rem 0 0 1rem; font-family: var(--font-bricolage), sans-serif; font-weight: 800; font-size: 1.625rem; line-height: 1; background: #e6eded; color: #14262b; }
+.stub-called .stub-num { background: #f6b93b; }
+.stub-emerg .stub-num { background: #b3261e; color: #fff; }
+.stub-emerg { border-color: #b3261e; }
+.stub-called { border-color: #e0a92e; }
+.stub-skip { border-style: dashed; background: #f3f7f6; }
+
+/* the only animation: a soft pulse on Called, off for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .stub-called { animation: pulse-called 2.4s ease-in-out infinite; }
+}
+@keyframes pulse-called { 50% { box-shadow: 0 0 0 4px #ffe3a0; } }

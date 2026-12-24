@@ -15,8 +15,8 @@ export default function DatePicker() {
           key={d}
           onClick={() => actions.setDate(d)}
           aria-pressed={d === date}
-          className={`shrink-0 rounded-lg border px-3 py-2 text-sm ${
-            d === date ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white hover:border-teal-600"
+          className={`min-h-12 shrink-0 rounded-lg border-2 px-3.5 font-bold ${
+            d === date ? "border-accent bg-accent text-white" : "border-slate-400 bg-white hover:border-accent"
           }`}
         >
           {fmt(d)}

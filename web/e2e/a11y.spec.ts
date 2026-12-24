@@ -56,7 +56,7 @@ for (const [device, size] of Object.entries(VIEWPORTS)) {
       await loadDemo(page);
       await page.goto("/doctor");
       await page.getByRole("link", { name: "Open consultation" }).click();
-      await page.getByRole("heading", { name: /Consultation/ }).waitFor();
+      await page.getByRole("heading", { name: /^Consultation ·/ }).waitFor();
       await page.getByLabel("Search medicines").fill("amox");
       await page.getByRole("button", { name: "+ Amoxicillin" }).click(); // shows the warnings panel and a prescription row
       await page.getByLabel("Allergies").fill("Penicillin");

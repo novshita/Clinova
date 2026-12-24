@@ -12,7 +12,7 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 720 
 const page = await context.newPage();
 const pause = (ms = PAUSE) => page.waitForTimeout(ms);
 const step = async (title) => { console.log("•", title); await pause(); };
-const role = async (name) => { await page.getByLabel("Viewing as").selectOption(name); await pause(600); };
+const role = async (name) => { await page.getByRole("radio", { name: new RegExp(name, "i") }).click(); await pause(600); };
 // Next keeps the previous page mounted but hidden, so always target the visible element
 const visible = (locator) => locator.filter({ visible: true });
 const click = async (name, opts = {}) => { await visible(page.getByRole("button", { name, ...opts })).click(); await pause(600); };

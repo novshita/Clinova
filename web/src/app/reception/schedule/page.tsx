@@ -23,7 +23,7 @@ export default function Schedule() {
   return (
     <div className="space-y-8">
       <PageTitle>Appointments and waitlist</PageTitle>
-      <h1 className="text-2xl font-semibold">Appointments and waitlist</h1>
+      <h1 className="text-4xl">Appointments and waitlist</h1>
       {alert}
 
       <section className="rounded-xl border border-dashed border-slate-400 bg-white p-4 space-y-2">
@@ -68,7 +68,7 @@ export default function Schedule() {
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
                 <span>
                   <strong>{e.patientName}</strong> · {doc(e.doctorId)} · {e.from === e.to ? e.from : `${e.from} to ${e.to}`}
-                  {offer && <span className="ml-2 text-teal-800">★ offered {offer.slotStart.replace("T", " ")}, {mmss(offer.expiresAt - now)} left</span>}
+                  {offer && <span className="ml-2 text-accent">★ offered {offer.slotStart.replace("T", " ")}, {mmss(offer.expiresAt - now)} left</span>}
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="text-slate-600">{{ WAITING: "● Waiting", OFFERED: "★ Offered", BOOKED: "✔ Booked", REMOVED: "✖ Removed" }[e.status]}</span>

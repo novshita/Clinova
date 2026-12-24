@@ -27,7 +27,7 @@ export function InvoiceTable({ inv }: { inv: Invoice }) {
       <tbody>
         {inv.lines.map((l, i) => (
           <tr key={i}>
-            <td className="py-0.5">{l.description}{l.quantity > 1 && <span className="text-slate-500"> × {l.quantity}</span>}</td>
+            <td className="py-0.5">{l.description}{l.quantity > 1 && <span className="text-slate-600"> × {l.quantity}</span>}</td>
             <td className="py-0.5 text-right">{rupees(l.quantity * l.unitPrice)}</td>
           </tr>
         ))}
@@ -75,7 +75,7 @@ export function InvoiceCard({ inv }: { inv: Invoice }) {
       </div>
       <InvoiceTable inv={inv} />
       {payments.length > 0 && (
-        <ul className="text-xs text-slate-500 space-y-0.5">
+        <ul className="text-xs text-slate-600 space-y-0.5">
           {payments.map((p) => (
             <li key={p.id}>{p.status === "SUCCESS" ? "✔" : "✖ Declined:"} {rupees(p.amount)} by {p.method.toLowerCase()} · {p.reference}</li>
           ))}

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import PageTitle from "@/components/PageTitle";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { medicineById, searchMedicines } from "@/lib/medicines";
 import { downloadRxPdf } from "@/lib/pdf";
@@ -14,7 +15,7 @@ const KIND = { ALLERGY: "⚠ Allergy", INTERACTION: "⚠ Interaction", DUPLICATE
 
 export default function ConsultView({ visitId }: { visitId: string }) {
   const data = useStore((s) => s.data);
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const visit = data.visits.find((v) => v.id === visitId);
   if (!visit) return <p>Visit not found.</p>;
   const rx = latestRx(data, visitId);
@@ -65,6 +66,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
 
   return (
     <div className="space-y-6">
+      <PageTitle>{`Consultation · ${visit.patientName}`}</PageTitle>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Consultation · {visit.patientName}</h1>
@@ -104,7 +106,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
 
           <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-semibold">Prescription {rx && <span className="font-normal text-slate-500">· v{rx.version} {rx.status === "ISSUED" ? "issued" : "draft"}</span>}</h2>
+              <h2 className="font-semibold">Prescription {rx && <span className="font-normal text-slate-600">· v{rx.version} {rx.status === "ISSUED" ? "issued" : "draft"}</span>}</h2>
             </div>
 
             {!locked && (
@@ -120,7 +122,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
               </div>
             )}
 
-            {items.length === 0 && <p className="text-sm text-slate-500">No medicines yet.</p>}
+            {items.length === 0 && <p className="text-sm text-slate-600">No medicines yet.</p>}
             <ol className="space-y-3">
               {items.map((it, i) => {
                 const med = medicineById(it.medicineId)!;
@@ -187,7 +189,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
                   <button className={btn} onClick={() => run(actions.reviseRx(visit.id))}>Revise (new version)</button>
                 </>
               )}
-              {saved && <span className="text-sm text-slate-500" role="status">{saved}</span>}
+              {saved && <span className="text-sm text-slate-600" role="status">{saved}</span>}
             </div>
           </section>
 
@@ -198,7 +200,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
 
         <aside className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 h-fit">
           <h2 className="font-semibold">History</h2>
-          {history.length === 0 && <p className="text-sm text-slate-500">No earlier visits on record.</p>}
+          {history.length === 0 && <p className="text-sm text-slate-600">No earlier visits on record.</p>}
           {history.map(({ visit: v, rx: r }) => (
             <div key={v.id} className="border-t border-slate-100 pt-2 text-sm space-y-1">
               <p className="font-medium">{v.date} · {v.symptoms || "no reason noted"}</p>

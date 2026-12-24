@@ -1,4 +1,5 @@
 "use client";
+import PageTitle from "@/components/PageTitle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { btn, btnPrimary, mmss, StatusBadge, TokenLine, useRun } from "@/components/queue-ui";
@@ -13,7 +14,7 @@ export default function DoctorScreen() {
   const { data, now, doctorId } = useStore();
   const { run, alert } = useRun();
   const router = useRouter();
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const doc = data.doctors.find((d) => d.id === doctorId) ?? data.doctors[0];
   const today = localDate(now);
   const queue = queueFor(data, doc.id, today, now);
@@ -23,6 +24,7 @@ export default function DoctorScreen() {
 
   return (
     <div className="space-y-6">
+      <PageTitle>My queue</PageTitle>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold">My queue</h1>
@@ -86,7 +88,7 @@ export default function DoctorScreen() {
         <h2 className="font-semibold">Waiting ({waiting.length})</h2>
         <ol className="space-y-2">
           {waiting.map((t, i) => (
-            <li key={t.id} className="flex gap-3"><span className="text-slate-400 w-5 text-sm">{i + 1}.</span><TokenLine t={t} /></li>
+            <li key={t.id} className="flex gap-3"><span className="text-slate-600 w-5 text-sm">{i + 1}.</span><TokenLine t={t} /></li>
           ))}
         </ol>
         {skipped.length > 0 && <h3 className="pt-2 text-sm font-semibold">Recall list</h3>}

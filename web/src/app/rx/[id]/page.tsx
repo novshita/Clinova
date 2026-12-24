@@ -8,7 +8,7 @@ async function Rx({ params }: Pick<PageProps<"/rx/[id]">, "params">) {
 
 export default function RxPage({ params }: PageProps<"/rx/[id]">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Loading…</p>}>
+    <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
       <Rx params={params} />
     </Suspense>
   );

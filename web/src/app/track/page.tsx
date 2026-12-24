@@ -1,4 +1,5 @@
 "use client";
+import PageTitle from "@/components/PageTitle";
 import Link from "next/link";
 import { btnPrimary, mmss, StatusBadge, useRun } from "@/components/queue-ui";
 import { CALL_TIMEOUT_MS, estimateFor, queueFor, tokenLabel } from "@/lib/queue";
@@ -8,7 +9,7 @@ import { actions, patientId, useStore } from "@/lib/store";
 export default function Track() {
   const { data, now } = useStore();
   const { run, alert } = useRun();
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const today = localDate(now);
   const live = data.tokens.filter((t) => t.patientId === patientId && t.date === today && ["WAITING", "CALLED", "IN_CONSULTATION"].includes(t.status));
   const toCheckIn = data.appointments.filter(
@@ -17,6 +18,7 @@ export default function Track() {
 
   return (
     <div className="space-y-6 max-w-xl">
+      <PageTitle>Live tracker</PageTitle>
       <h1 className="text-2xl font-semibold">Live tracker</h1>
       {alert}
       {toCheckIn.map((a) => (
@@ -40,7 +42,7 @@ export default function Track() {
               <p className="font-semibold">{doc.name}</p>
               <StatusBadge status={doc.status} />
             </div>
-            <p className="text-sm text-slate-500">Your token</p>
+            <p className="text-sm text-slate-600">Your token</p>
             <p className="text-5xl font-bold font-mono">{tokenLabel(t)}</p>
             {t.status === "CALLED" && (
               <p className="rounded-lg bg-amber-100 px-3 py-2 text-amber-900 font-medium">
@@ -54,7 +56,7 @@ export default function Track() {
                 {est.position === 0 ? "you are next" : <>about <strong>{est.estimate} min</strong>, likely {est.low} to {est.high} min</>}
               </p>
             )}
-            <p className="text-xs text-slate-500">{queueFor(data, t.doctorId, today, now).length} active in this queue.</p>
+            <p className="text-xs text-slate-600">{queueFor(data, t.doctorId, today, now).length} active in this queue.</p>
           </section>
         );
       })}

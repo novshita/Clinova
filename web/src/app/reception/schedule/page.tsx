@@ -1,4 +1,5 @@
 "use client";
+import PageTitle from "@/components/PageTitle";
 import { useState } from "react";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { actions, DEMO_PATIENT_NAME, useStore } from "@/lib/store";
@@ -11,7 +12,7 @@ export default function Schedule() {
   const [doctorId, setDoctorId] = useState("");
   const [all, setAll] = useState(false);
   const [filled, setFilled] = useState("");
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const doc = (id: string) => data.doctors.find((d) => d.id === id)?.name ?? id;
   const upcoming = data.appointments
     .filter((a) => a.status === "CONFIRMED" && new Date(a.slotEnd).getTime() > now && (!doctorId || a.doctorId === doctorId))
@@ -21,6 +22,7 @@ export default function Schedule() {
 
   return (
     <div className="space-y-8">
+      <PageTitle>Appointments and waitlist</PageTitle>
       <h1 className="text-2xl font-semibold">Appointments and waitlist</h1>
       {alert}
 
@@ -44,7 +46,7 @@ export default function Schedule() {
             </select>
           </label>
         </div>
-        {upcoming.length === 0 && <p className="text-sm text-slate-500">No upcoming appointments.</p>}
+        {upcoming.length === 0 && <p className="text-sm text-slate-600">No upcoming appointments.</p>}
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {shown.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
@@ -58,7 +60,7 @@ export default function Schedule() {
 
       <section className="space-y-3">
         <h2 className="font-semibold">Waitlist ({entries.filter((e) => e.status === "WAITING" || e.status === "OFFERED").length} active)</h2>
-        {entries.length === 0 && <p className="text-sm text-slate-500">Nobody is waiting.</p>}
+        {entries.length === 0 && <p className="text-sm text-slate-600">Nobody is waiting.</p>}
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {entries.map((e) => {
             const offer = data.offers.find((o) => o.entryId === e.id && o.status === "OFFERED" && o.expiresAt > now);

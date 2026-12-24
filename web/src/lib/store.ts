@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { confirmLock, lockSlot, type Result } from "./booking";
 import * as b from "./billing";
+import { buildDemoData } from "./demo";
 import { markAllRead } from "./notifications";
 import * as q from "./queue";
 import * as rx from "./rx";
@@ -79,6 +80,16 @@ async function mutate<T extends object>(fn: (d: Data, now: number) => Result<T>)
   return navigator.locks ? navigator.locks.request("clinova-data", work) : work();
 }
 
+/** Replaces everything (demo data or a clean slate) under the cross-tab lock. */
+async function replaceAll(make: (now: number) => Data) {
+  const work = () => {
+    const data = make(Date.now());
+    localStorage.setItem(KEY, JSON.stringify(data));
+    useStore.setState({ data });
+  };
+  return navigator.locks ? navigator.locks.request("clinova-data", work) : work();
+}
+
 const patientId = DEMO_PATIENT_ID;
 export const actions = {
   lock: (doctorId: string, slotStart: string) => mutate((d, now) => lockSlot(d, { doctorId, slotStart, patientId }, now)),
@@ -95,6 +106,8 @@ export const actions = {
   declineOffer: (offerId: string) => mutate((d, now) => w.declineOffer(d, offerId, patientId, now)),
   fillNextDay: (doctorId: string) => mutate((d, now) => w.fillNextWorkingDay(d, doctorId, now)),
   markAllRead: () => mutate((d) => ({ ok: true, data: markAllRead(d, patientId) })),
+  loadDemo: () => replaceAll(buildDemoData),
+  resetAll: () => replaceAll(seedData),
   dismissToast: (id: string) => useStore.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setDate: (date: string) => useStore.setState({ date }),
   setRescheduleId: (rescheduleId: string | null) => useStore.setState({ rescheduleId }),

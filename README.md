@@ -17,7 +17,7 @@ Clinova is currently a **frontend-only** app. There is no server or database: al
 | 3. Consultation | Done | Visit notes and vitals; medicine search with dose presets; allergy, interaction and duplicate warnings that must be acknowledged; immutable prescription versions; English and Hindi plain-language text; PDF with QR code; patient "My visits" |
 | 4. Billing | Done | Invoice raised when a visit finishes; reception adds charges and takes cash, card or UPI (mock gateway with approve and decline); patient sees the bill; daily report |
 | 5. Waitlist and notifications | Done | Waitlist for full days; a cancelled slot is offered to the first person waiting for 10 minutes, then the next; in-app inbox and toasts for confirmations, reminders (a day and an hour ahead), offers and wait-time changes over 15 minutes; reception appointments and waitlist manager |
-| 6. Polish | Planned | Mobile layouts, accessibility pass, demo script and video |
+| 6. Polish | Done | Phone layouts, WCAG 2.2 AA checks on every screen, demo data, written demo script and a script that records the demo video |
 | AI helpers | Deferred | Needs a backend |
 
 ## Tech stack
@@ -36,6 +36,8 @@ npm run dev          # http://localhost:3000
 
 ### Try the demo
 
+Press **Load demo data** in the footer for a clinic with history, a live queue, bills and bookings. [`docs/DEMO.md`](docs/DEMO.md) is a 6 to 8 minute walkthrough of every role. The steps below are the short version.
+
 1. Open the app and use **Viewing as** in the header to switch between Patient, Reception and Doctor. The role is kept per tab, so open one tab per role.
 2. **Reception:** click *Add sample patients*, or issue a walk-in token and tick *This is the demo patient*.
 3. **Doctor:** *Call next patient*, then *Start consultation*, build a prescription, issue it, and finish the visit.
@@ -50,15 +52,18 @@ There are no logins: the role switcher replaces them. Everything is stored in yo
 
 ```bash
 npm test             # unit tests: booking, queue, prescriptions, billing, waitlist
-npm run test:e2e     # browser tests; builds the app and starts it on port 3100
+npm run test:e2e     # browser tests (incl. accessibility scans); builds the app and starts it on port 3100
 ```
 
 The first browser run needs Chromium: `npx playwright install chromium`.
+
+To record the demo as a video, start the app (`npm run build && npm run start -- -p 3100`) and run `npm run demo:record`. The video is written to `web/demo-video/`.
 
 ## Repository layout
 
 ```
 docs/SPEC.md           Product and technical specification (full-stack target)
+docs/DEMO.md           Demo walkthrough script
 web/
   src/app/             Screens: patient, reception, doctor, display, verify
   src/components/      Shared UI
@@ -68,13 +73,22 @@ web/
     rx.ts              Prescription warnings, versions, plain-language text
     billing.ts         Invoices, payments, daily report
     waitlist.ts        Waitlist, offers and expiry, slot release
+    demo.ts            Demo dataset, built with the real rules
     tick.ts            Time-driven work: reminders, offer expiry, wait alerts
     notifications.ts   In-app notifications
     store.ts           Browser store, cross-tab sync, action layer
-  e2e/                 Playwright tests
+  e2e/                 Playwright tests (flows, accessibility, phone layout)
+  scripts/             Demo video recorder
 ```
 
 The booking, queue and prescription rules are pure functions over one data object, which is why they are unit tested without a browser.
+
+## Accessibility and phones
+
+- Every screen is scanned by axe against the WCAG 2.2 A and AA rules in the browser tests, at desktop and phone width, with demo data on screen. The tests also fail if any page scrolls sideways on a phone.
+- Lighthouse, run on all 15 screens at desktop and mobile settings (30 audits), scored 100 for accessibility and 100 for best practices on every one.
+- Statuses never rely on colour alone (icon plus text), every screen has its own tab title, there is a skip link and a visible focus ring, and on a phone the navigation folds into a menu.
+- Not covered by automation: a real screen-reader pass and a physical phone. Those still need a human.
 
 ## Known limits
 

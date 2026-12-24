@@ -8,7 +8,7 @@ async function Visit({ params }: Pick<PageProps<"/doctor/visit/[id]">, "params">
 
 export default function VisitPage({ params }: PageProps<"/doctor/visit/[id]">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Loading…</p>}>
+    <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
       <Visit params={params} />
     </Suspense>
   );

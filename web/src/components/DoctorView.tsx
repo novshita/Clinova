@@ -1,4 +1,5 @@
 "use client";
+import PageTitle from "@/components/PageTitle";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import DatePicker from "@/components/DatePicker";
@@ -16,7 +17,7 @@ export default function DoctorView({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [form, setForm] = useState({ symptoms: "", allergies: "", medicines: "" });
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const doctor = data.doctors.find((d) => d.id === id);
   if (!doctor) return <p>Doctor not found.</p>;
 
@@ -51,10 +52,11 @@ export default function DoctorView({ id }: { id: string }) {
   const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
   return (
     <div className="space-y-6">
+      <PageTitle>{doctor.name}</PageTitle>
       <div>
         <h1 className="text-2xl font-semibold">{doctor.name}</h1>
         <p className="text-slate-600">{doctor.specialty} · {doctor.languages.join(", ")}</p>
-        <p className="text-sm text-slate-500 mt-1">{doctor.bio}</p>
+        <p className="text-sm text-slate-600 mt-1">{doctor.bio}</p>
       </div>
 
       {moving && (
@@ -85,7 +87,7 @@ export default function DoctorView({ id }: { id: string }) {
         </p>
       )}
       {slots.length === 0 ? (
-        <p className="text-slate-500">{doctor.name} has no slots on this day.</p>
+        <p className="text-slate-600">{doctor.name} has no slots on this day.</p>
       ) : (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
           {slots.map((s) => {

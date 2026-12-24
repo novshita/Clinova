@@ -1,19 +1,21 @@
 "use client";
+import PageTitle from "@/components/PageTitle";
 import { useRouter } from "next/navigation";
 import { actions, patientId, useStore } from "@/lib/store";
 
 export default function Appointments() {
   const { data } = useStore();
   const router = useRouter();
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const mine = data.appointments
     .filter((a) => a.patientId === patientId && a.status === "CONFIRMED")
     .sort((a, b) => a.slotStart.localeCompare(b.slotStart));
 
   return (
     <div className="space-y-6">
+      <PageTitle>My appointments</PageTitle>
       <h1 className="text-2xl font-semibold">My appointments</h1>
-      {mine.length === 0 && <p className="text-slate-500">No upcoming appointments.</p>}
+      {mine.length === 0 && <p className="text-slate-600">No upcoming appointments.</p>}
       <ul className="space-y-3">
         {mine.map((a) => {
           const doc = data.doctors.find((d) => d.id === a.doctorId);
@@ -22,7 +24,7 @@ export default function Appointments() {
               <div>
                 <p className="font-semibold">{doc?.name} <span className="font-normal text-slate-600">· {doc?.specialty}</span></p>
                 <p className="text-sm text-slate-600">{a.slotStart.replace("T", " at ")}</p>
-                {a.preVisit && <p className="text-sm text-slate-500">Reason: {a.preVisit.symptoms}</p>}
+                {a.preVisit && <p className="text-sm text-slate-600">Reason: {a.preVisit.symptoms}</p>}
               </div>
               <div className="flex gap-2">
                 <button

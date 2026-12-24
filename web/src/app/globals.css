@@ -10,3 +10,9 @@ body {
   color: #0f172a;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* a clear focus ring for keyboard users on every control (WCAG 2.4.7) */
+:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}

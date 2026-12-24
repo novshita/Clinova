@@ -32,7 +32,7 @@ export function TokenLine({ t, extra }: { t: Token; extra?: React.ReactNode }) {
       <span>{t.patientName}</span>
       {t.type === "EMERGENCY" && <span className="rounded bg-red-100 px-1.5 text-xs text-red-900">⚠ Emergency</span>}
       {t.allergies && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-900">⚠ Allergy: {t.allergies}</span>}
-      {t.reason && <span className="text-slate-500">{t.reason}</span>}
+      {t.reason && <span className="text-slate-600">{t.reason}</span>}
       {extra}
     </div>
   );

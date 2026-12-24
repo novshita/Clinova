@@ -1,4 +1,5 @@
 "use client";
+import PageTitle from "@/components/PageTitle";
 import { StatusBadge } from "@/components/queue-ui";
 import { queueFor, tokenLabel } from "@/lib/queue";
 import { localDate } from "@/lib/slots";
@@ -6,14 +7,15 @@ import { useStore } from "@/lib/store";
 
 export default function Display() {
   const { data, now } = useStore();
-  if (!data) return <p className="text-slate-500">Loading…</p>;
+  if (!data) return <p className="text-slate-600">Loading…</p>;
   const today = localDate(now);
   const clock = new Date(now).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
   return (
     <div className="space-y-6 -my-4">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-4xl font-bold text-teal-800">Clinova · Now serving</h1>
-        <p className="text-3xl font-mono">{clock}</p>
+      <PageTitle>Now serving</PageTitle>
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-2xl font-bold text-teal-800 sm:text-4xl">Clinova · Now serving</h1>
+        <p className="whitespace-nowrap text-xl font-mono sm:text-3xl">{clock}</p>
       </div>
       <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite">
         {data.doctors.map((doc) => {
@@ -29,13 +31,13 @@ export default function Display() {
                 </div>
                 <StatusBadge status={doc.status} big />
               </div>
-              <p className="text-sm uppercase tracking-wide text-slate-500">Now serving</p>
+              <p className="text-sm uppercase tracking-wide text-slate-600">Now serving</p>
               <p className="text-6xl font-bold font-mono">
                 {room ? tokenLabel(room) : "—"}
                 {room?.status === "CALLED" && <span className="ml-3 text-2xl font-sans text-amber-700">please come in</span>}
               </p>
               <p className="text-lg">
-                <span className="text-slate-500">Next: </span>
+                <span className="text-slate-600">Next: </span>
                 {next.length ? next.map((t) => tokenLabel(t)).join("  ·  ") : "—"}
               </p>
             </li>

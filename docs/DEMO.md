@@ -1,0 +1,58 @@
+# Clinova demo script
+
+A 6 to 8 minute walkthrough that touches every role. Everything runs in one browser, so you can use one tab and the **Viewing as** switcher, or open one tab per role and watch them stay in sync.
+
+## Before you start
+1. Run the app: `cd web && npm run dev`, then open http://localhost:3000.
+2. Press **Load demo data** in the footer. This gives a clinic mid-morning: three days of history, a live queue, a doctor on break, a doctor off, bills waiting, upcoming bookings, and one fully booked day for the waitlist.
+3. Optional: open **TV display** (header link) in a second window and keep it visible.
+
+To start over at any point, press **Reset all data** or **Load demo data** again.
+
+## 1. The patient finds a doctor (1 min)
+*Viewing as Patient.*
+- **Find a doctor.** Filter by specialty or language; the day chips show live open slots. Point out that Dr. Kavya Iyer shows no slots (on break today) while others show counts.
+- Open **Dr. Asha Rao**, pick a slot. A **2-minute hold** starts with a countdown. Fill the reason and confirm. Open **My appointments** to see it, and **Notifications** for the confirmation.
+
+> Point to make: two people cannot take the same slot. The hold and a cross-tab lock make that impossible, and a test proves it with 50 simultaneous attempts.
+
+## 2. Reception issues a walk-in (1 min)
+*Viewing as Reception.*
+- **Clinic board** shows every doctor with status, queue length and a wait estimate for a new arrival. Dr. Zoya's emergency token (E) sits first in Dr. Imran Qureshi's queue.
+- Issue a walk-in: doctor **Dr. Meera Nair**, tick **This is the demo patient**, reason "Sore throat", allergies "Penicillin". Press **Issue token**.
+
+## 3. The patient tracks the queue (30 sec)
+*Viewing as Patient → Live tracker.*
+- Shows the token, people ahead, and a range such as "about 15 min, likely 12 to 18 min".
+- On the **TV display**, Dr. Meera Nair already has a patient called ("please come in").
+
+## 4. The doctor runs the visit (2 min)
+*Viewing as Doctor, choose Dr. Meera Nair.*
+- **Start consultation** for the patient who was called, then open it and **Save and finish visit**.
+- **Call next patient**: the demo patient is called. Watch the tracker, the TV and reception update at once (under a second).
+- **Start consultation** → **Open consultation**. Note the history panel, vitals, notes.
+- Search "amox" and add **Amoxicillin**, then add **Cetirizine**. An **allergy warning** appears because of the penicillin allergy. **Issue prescription** stays disabled until the warning is acknowledged.
+- Tick the warning, set a follow-up date, **Issue prescription**. The prescription locks (versions are immutable). Show **Download PDF** (with QR code) and **Revise (new version)**.
+- **Save and finish visit.** An invoice is created automatically.
+
+> Point to make: the AI never decides anything here. Warnings are plain rules over a mock medicine catalog, and every acknowledgement is logged.
+
+## 5. The patient reads the prescription (30 sec)
+*Viewing as Patient → My visits.*
+- The new prescription in plain language. Press **हिंदी** for the Hindi version. The bill shows as unpaid, with "Pay at the reception desk".
+
+## 6. Reception collects payment (1 min)
+*Viewing as Reception → Billing.*
+- Add a charge if you like, then **Card → Continue → Simulate declined**: the attempt is recorded, the invoice stays unpaid. Try again with **Simulate approved**: it flips to **Paid**.
+- Switch to the patient tab: the bill is already **Paid**.
+- **Daily report** shows patients seen, invoiced, collected, outstanding, and the per-doctor table.
+
+## 7. The waitlist fills a cancelled slot (1.5 min)
+- *Patient → Waitlist.* Join **Dr. Meera Nair** for the fully booked day (the date is shown under *Reception → Appointments & waitlist*, filter by her name).
+- *Reception → Appointments & waitlist.* Cancel the earliest of her appointments on that day.
+- *Patient.* A toast appears, the Notifications badge counts up, and the Waitlist page shows the offer with a 10-minute countdown. Press **Accept and book**: it appears in **My appointments**.
+
+## Closing points
+- One shared live state; every role sees the same truth within a second.
+- Rules (booking, queue ordering, warnings, billing) are pure functions with unit tests; the browser tests run this whole script.
+- It is a frontend-only demo: no server, synthetic data, in-app notifications only.

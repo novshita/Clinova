@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import StoreInit from "@/components/StoreInit";
+import Toaster from "@/components/Toaster";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <StoreInit />
+        <Toaster />
         <div role="note" className="bg-amber-100 text-amber-900 text-sm text-center py-1.5 px-4">
           Demo. Synthetic data only. Not a medical device.
         </div>

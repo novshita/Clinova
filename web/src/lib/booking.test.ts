@@ -65,8 +65,8 @@ describe("booking", () => {
     if (!l.ok) throw new Error();
     const c = confirmLock(l.data, { appointmentId: l.appointment.id, patientId: "a", preVisit: pv }, NOW);
     if (!c.ok) throw new Error();
-    expect(cancelAppointment(c.data, { id: l.appointment.id, patientId: "evil" }).ok).toBe(false);
-    const x = cancelAppointment(c.data, { id: l.appointment.id, patientId: "a" });
+    expect(cancelAppointment(c.data, { id: l.appointment.id, patientId: "evil" }, NOW).ok).toBe(false);
+    const x = cancelAppointment(c.data, { id: l.appointment.id, patientId: "a" }, NOW);
     if (!x.ok) throw new Error();
     expect(lockSlot(x.data, { doctorId: "d1", slotStart: SLOT, patientId: "b" }, NOW).ok).toBe(true);
   });

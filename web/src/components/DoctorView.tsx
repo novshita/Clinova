@@ -14,6 +14,7 @@ export default function DoctorView({ id }: { id: string }) {
   const router = useRouter();
   const { data, date, now, rescheduleId } = useStore();
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [form, setForm] = useState({ symptoms: "", allergies: "", medicines: "" });
   if (!data) return <p className="text-slate-500">Loading…</p>;
   const doctor = data.doctors.find((d) => d.id === id);
@@ -23,6 +24,7 @@ export default function DoctorView({ id }: { id: string }) {
   const lock = data.appointments.find(
     (a) => a.status === "LOCKED" && a.patientId === patientId && (a.lockExpiresAt ?? 0) > now,
   );
+  const fullDay = slots.length > 0 && !slots.some((s) => s.state === "open") && !lock;
   const moving = rescheduleId ? data.appointments.find((a) => a.id === rescheduleId && a.doctorId === id) : undefined;
 
   async function pick(start: string) {
@@ -65,6 +67,23 @@ export default function DoctorView({ id }: { id: string }) {
       <DatePicker />
       {error && <p role="alert" className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800">{error}</p>}
 
+      {info && <p role="status" className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-900">{info}</p>}
+      {fullDay && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Every slot on this day is taken.{" "}
+          <button
+            className="underline font-medium"
+            onClick={async () => {
+              setError("");
+              const r = await actions.joinWaitlist(id, date, date);
+              if (r.ok) setInfo("You are on the waitlist for this day. We will notify you if a slot opens.");
+              else setError(r.message);
+            }}
+          >
+            Join the waitlist for this day
+          </button>
+        </p>
+      )}
       {slots.length === 0 ? (
         <p className="text-slate-500">{doctor.name} has no slots on this day.</p>
       ) : (

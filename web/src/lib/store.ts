@@ -1,11 +1,14 @@
 "use client";
 import { create } from "zustand";
-import { cancelAppointment, confirmLock, lockSlot, rescheduleAppointment, type Result } from "./booking";
+import { confirmLock, lockSlot, type Result } from "./booking";
 import * as b from "./billing";
+import { markAllRead } from "./notifications";
 import * as q from "./queue";
 import * as rx from "./rx";
 import { DEMO_PATIENT_ID, DEMO_PATIENT_NAME, SAMPLE_PATIENTS, seedData } from "./seed";
 import { localDate } from "./slots";
+import { tickWork } from "./tick";
+import * as w from "./waitlist";
 import { DataSchema, type Data, type DoctorStatus, type InvoiceLine, type Prescription, type PreVisit } from "./types";
 
 export type Role = "patient" | "reception" | "doctor";
@@ -29,20 +32,23 @@ type UI = {
   rescheduleId: string | null;
   role: Role;
   doctorId: string; // which doctor this tab acts as in the doctor role
+  toasts: Toast[];
 };
+export type Toast = { id: string; title: string; body: string };
 
-export const useStore = create<UI>(() => ({ data: null, now: Date.now(), date: localDate(Date.now()), rescheduleId: null, role: "patient", doctorId: "d1" }));
+export const useStore = create<UI>(() => ({ data: null, now: Date.now(), date: localDate(Date.now()), rescheduleId: null, role: "patient", doctorId: "d1", toasts: [] }));
 
 export function initStore() {
   const role = sessionStorage.getItem(ROLE_KEY) as Role | null;
   useStore.setState({ data: load(), now: Date.now(), role: role ?? "patient", doctorId: sessionStorage.getItem(DOCTOR_KEY) ?? "d1" });
-  const onStorage = (e: StorageEvent) => e.key === KEY && useStore.setState({ data: load() });
+  const onStorage = (e: StorageEvent) => e.key === KEY && publish(useStore.getState().data, load());
   const tick = setInterval(() => {
     const now = Date.now();
     useStore.setState({ now });
-    // a called patient who has not shown up in 3 minutes is skipped; re-checked under the lock, so tabs cannot double-skip
+    // time-driven work: no-show skips, expiring waitlist offers, reminders, wait-time alerts.
+    // Checked here, then redone under the lock, so tabs cannot double-apply it.
     const { data } = useStore.getState();
-    if (data && q.overdueCalled(data, now).length) void mutate((d, n) => q.autoSkip(d, n));
+    if (data && tickWork(data, now) !== data) void mutate((d, n) => ({ ok: true, data: tickWork(d, n) }));
   }, 1000);
   window.addEventListener("storage", onStorage);
   return () => {
@@ -51,13 +57,22 @@ export function initStore() {
   };
 }
 
+/** Stores new data and pops a toast for each notification that just arrived for the patient (patient tabs only). */
+function publish(prev: Data | null, next: Data) {
+  const seen = new Set(prev?.notifications.map((n) => n.id));
+  const fresh = useStore.getState().role === "patient" && prev ? next.notifications.filter((n) => n.userId === DEMO_PATIENT_ID && !seen.has(n.id)) : [];
+  useStore.setState((s) => ({ data: next, toasts: [...s.toasts, ...fresh.map(({ id, title, body }) => ({ id, title, body }))] }));
+  for (const n of fresh) setTimeout(() => actions.dismissToast(n.id), 8000);
+}
+
 // Read-modify-write under a cross-tab lock, so two tabs can never both win a slot.
 async function mutate<T extends object>(fn: (d: Data, now: number) => Result<T>): Promise<Result<T>> {
   const work = () => {
-    const r = fn(load(), Date.now());
+    const before = load();
+    const r = fn(before, Date.now());
     if (r.ok) {
       localStorage.setItem(KEY, JSON.stringify(r.data));
-      useStore.setState({ data: r.data });
+      publish(before, r.data);
     }
     return r;
   };
@@ -68,8 +83,19 @@ const patientId = DEMO_PATIENT_ID;
 export const actions = {
   lock: (doctorId: string, slotStart: string) => mutate((d, now) => lockSlot(d, { doctorId, slotStart, patientId }, now)),
   confirm: (appointmentId: string, preVisit: PreVisit) => mutate((d, now) => confirmLock(d, { appointmentId, patientId, preVisit }, now)),
-  cancel: (id: string) => mutate((d) => cancelAppointment(d, { id, patientId })),
-  reschedule: (id: string, slotStart: string) => mutate((d, now) => rescheduleAppointment(d, { id, patientId, slotStart }, now)),
+  cancel: (id: string) => mutate((d, now) => w.cancelAndRelease(d, { id, patientId }, now)),
+  reschedule: (id: string, slotStart: string) => mutate((d, now) => w.rescheduleAndRelease(d, { id, patientId, slotStart }, now)),
+  staffCancel: (id: string) => mutate((d, now) => w.cancelAndRelease(d, { id }, now)), // reception may cancel any appointment
+
+  // waitlist and notifications
+  joinWaitlist: (doctorId: string, from: string, to: string) => mutate((d, now) => w.joinWaitlist(d, { patientId, patientName: DEMO_PATIENT_NAME, doctorId, from, to }, now)),
+  leaveWaitlist: (entryId: string) => mutate((d, now) => w.leaveWaitlist(d, entryId, patientId, now)),
+  staffRemoveFromWaitlist: (entryId: string) => mutate((d, now) => w.leaveWaitlist(d, entryId, undefined, now)),
+  acceptOffer: (offerId: string) => mutate((d, now) => w.acceptOffer(d, offerId, patientId, now)),
+  declineOffer: (offerId: string) => mutate((d, now) => w.declineOffer(d, offerId, patientId, now)),
+  fillNextDay: (doctorId: string) => mutate((d, now) => w.fillNextWorkingDay(d, doctorId, now)),
+  markAllRead: () => mutate((d) => ({ ok: true, data: markAllRead(d, patientId) })),
+  dismissToast: (id: string) => useStore.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setDate: (date: string) => useStore.setState({ date }),
   setRescheduleId: (rescheduleId: string | null) => useStore.setState({ rescheduleId }),
   setRole: (role: Role) => {

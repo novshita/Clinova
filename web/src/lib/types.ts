@@ -31,6 +31,7 @@ export const PreVisitSchema = z.object({
 export const AppointmentSchema = z.object({
   id: z.string(),
   patientId: z.string(),
+  patientName: z.string().optional(), // set for staff-made or waitlist bookings
   doctorId: z.string(),
   slotStart: z.string(), // "YYYY-MM-DDTHH:mm" local
   slotEnd: z.string(),
@@ -60,6 +61,7 @@ export const TokenSchema = z.object({
   recalls: z.number().default(0), // times re-inserted from the recall list (max 1)
   recalledAt: z.number().optional(), // set while a recalled token waits for its re-insert position
   recallAfter: z.array(z.string()).default([]), // the two tokens it must wait behind, fixed at recall time
+  notifiedEstimate: z.number().optional(), // wait estimate (min) the patient was last told, for the 15-minute shift alert
 });
 
 export const VisitSchema = z.object({
@@ -142,7 +144,46 @@ export const PaymentSchema = z.object({
   paidAt: z.number(),
 });
 
+export const WaitlistEntrySchema = z.object({
+  id: z.string(),
+  patientId: z.string(),
+  patientName: z.string(),
+  doctorId: z.string(),
+  from: z.string(), // first acceptable date, "YYYY-MM-DD"
+  to: z.string(), // last acceptable date
+  status: z.enum(["WAITING", "OFFERED", "BOOKED", "REMOVED"]),
+  createdAt: z.number(),
+});
+
+export const WaitlistOfferSchema = z.object({
+  id: z.string(),
+  entryId: z.string(),
+  patientId: z.string(),
+  doctorId: z.string(),
+  slotStart: z.string(),
+  slotEnd: z.string(),
+  expiresAt: z.number(),
+  status: z.enum(["OFFERED", "ACCEPTED", "DECLINED", "EXPIRED"]),
+  createdAt: z.number(),
+});
+
+export const NotificationSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  channel: z.literal("IN_APP"), // SMS / WhatsApp need a backend
+  template: z.string(),
+  title: z.string(),
+  body: z.string(),
+  link: z.string().optional(),
+  key: z.string().optional(), // dedupe key: one notification per key
+  createdAt: z.number(),
+  read: z.boolean(),
+});
+
 export const DataSchema = z.object({
+  waitlist: z.array(WaitlistEntrySchema).default([]),
+  offers: z.array(WaitlistOfferSchema).default([]),
+  notifications: z.array(NotificationSchema).default([]),
   invoices: z.array(InvoiceSchema).default([]),
   payments: z.array(PaymentSchema).default([]),
   visits: z.array(VisitSchema).default([]),
@@ -163,6 +204,9 @@ export type AuditEntry = z.infer<typeof AuditSchema>;
 export type InvoiceLine = z.infer<typeof InvoiceLineSchema>;
 export type Invoice = z.infer<typeof InvoiceSchema>;
 export type Payment = z.infer<typeof PaymentSchema>;
+export type WaitlistEntry = z.infer<typeof WaitlistEntrySchema>;
+export type WaitlistOffer = z.infer<typeof WaitlistOfferSchema>;
+export type Notification = z.infer<typeof NotificationSchema>;
 export type Doctor = z.infer<typeof DoctorSchema>;
 export type Schedule = z.infer<typeof ScheduleSchema>;
 export type PreVisit = z.infer<typeof PreVisitSchema>;

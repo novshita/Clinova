@@ -128,3 +128,6 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 }
 @keyframes rise { from { opacity: 0; transform: translateY(1.2rem); } }
 @keyframes rise-card { from { opacity: 0; transform: translateY(1.5rem) scale(0.99); } }
+
+/* Settings: reduce motion switch */
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { animation: none !important; transition: none !important; }

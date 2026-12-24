@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("a patient can book from the nav and reach the emergency and clinic call links from the home page", async ({ page }) => {
   await page.goto("/");
@@ -14,3 +14,19 @@ test("a patient can book from the nav and reach the emergency and clinic call li
   await expect(page.getByRole("heading", { name: "Book an appointment" })).toBeVisible();
 });
 
+
+test("the date field opens a calendar, closes on Escape and on choosing a day", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator("#date-trigger");
+  await expect(page.getByRole("group", { name: "Calendar" })).toHaveCount(0);
+  await trigger.click();
+  await expect(page.getByRole("group", { name: "Calendar" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("group", { name: "Calendar" })).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.getByRole("button", { name: "Next month" }).click();
+  await page.locator("[data-date]:not([disabled])").first().click();
+  await expect(trigger).toContainText(/\d{4}/);
+  await expect(page.getByRole("group", { name: "Calendar" })).toBeHidden();
+});

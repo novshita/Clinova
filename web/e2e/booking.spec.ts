@@ -1,13 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
+import { chooseDate, dayOffset } from "./helpers";
 
 // Picks the first of the next 7 days that has an open slot; returns its index so a second tab can pick the same day.
 async function pickDayWithSlots(page: Page, from = 0) {
-  const group = page.getByRole("group", { name: "Choose date" });
-  await group.waitFor(); // appears once the store has loaded
-  const days = group.getByRole("button");
-  const open = page.locator("ul button:not([disabled])");
-  for (let i = from; i < (await days.count()); i++) {
-    await days.nth(i).click();
+    const open = page.locator("ul button:not([disabled])");
+  for (let i = from; i < 14; i++) {
+    await chooseDate(page, dayOffset(i));
     await expect(open.first().or(page.getByText(/has no slots on this day/))).toBeVisible();
     if (await open.count()) return i;
   }

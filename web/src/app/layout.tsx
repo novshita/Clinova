@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Bricolage_Grotesque, Figtree, Noto_Sans_Devanagari } from "next/font/google";
+import AuthGuard from "@/components/AuthGuard";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import StoreInit from "@/components/StoreInit";
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <Header />
         </Suspense>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none"><Suspense fallback={null}><AuthGuard>{children}</AuthGuard></Suspense></main>
         <Suspense fallback={null}>
           <Footer />
         </Suspense>

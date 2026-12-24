@@ -28,12 +28,7 @@ export default function DoctorScreen() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-4xl">My queue</h1>
-          <label className="text-sm">
-            <span className="sr-only">Acting as doctor</span>
-            <select className="rounded-lg border border-slate-300 bg-white px-2 py-1" value={doc.id} onChange={(e) => actions.setDoctorId(e.target.value)}>
-              {data.doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          </label>
+          <p className="text-lg text-slate-600">{doc.name} · {doc.specialty}</p>
         </div>
         <StatusBadge status={doc.status} big />
       </div>

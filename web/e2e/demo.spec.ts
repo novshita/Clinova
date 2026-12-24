@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("demo data fills every screen, and reset clears it", async ({ page }) => {
   await page.goto("/");

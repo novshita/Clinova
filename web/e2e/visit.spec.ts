@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 test("consult, warning acknowledgement, issue, PDF, Hindi view, revise, finish", async ({ context }) => {

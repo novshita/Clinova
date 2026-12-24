@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("reception, doctor and TV stay in sync; a doctor mid-patient cannot go on break", async ({ context }) => {
   const [reception, doctor, tv] = [await context.newPage(), await context.newPage(), await context.newPage()];

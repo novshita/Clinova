@@ -1,4 +1,5 @@
-import { expect, test, type BrowserContext } from "@playwright/test";
+import { expect, test, type BrowserContext } from "./fixtures";
+import { chooseDate } from "./helpers";
 
 /** Reception fully books Dr. Asha Rao's next working day, the patient joins that day's waitlist,
  *  then reception cancels the earliest appointment, which sends the patient an offer. */
@@ -51,8 +52,7 @@ test("declining an offer reopens the slot for everyone", async ({ context }) => 
   await expect(patient.getByText("● Waiting")).toBeVisible(); // still on the list for other slots
 
   await patient.goto("/doctors/d1");
-  const dayIndex = Math.round((new Date(`${date}T00:00`).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
-  await patient.getByRole("group", { name: "Choose date" }).getByRole("button").nth(dayIndex).click();
+  await chooseDate(patient, date);
   const slot = patient.getByRole("button", { name: new RegExp(`^${time}`) });
   await expect(slot).toBeEnabled();
 });

@@ -12,12 +12,23 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 720 
 const page = await context.newPage();
 const pause = (ms = PAUSE) => page.waitForTimeout(ms);
 const step = async (title) => { console.log("•", title); await pause(); };
-const role = async (name) => { await page.getByRole("radio", { name: new RegExp(name, "i") }).click(); await pause(600); };
+const STAFF = { reception: "frontdesk@clinova.example", doctor: "meera.nair@clinova.example" }; // demo accounts, see src/lib/staff.ts
+const role = async (name) => {
+  await page.goto(`${BASE}/login`);
+  if (name === "patient") await page.getByRole("button", { name: "Continue as the demo patient" }).click();
+  else {
+    await page.getByRole("radio", { name: "Clinic staff" }).click();
+    await page.getByLabel("Work email").fill(STAFF[name]);
+    await page.locator("#pw").fill("Clinova@2026");
+    await page.getByRole("button", { name: "Login", exact: true }).click();
+  }
+  await pause(600);
+};
 // Next keeps the previous page mounted but hidden, so always target the visible element
 const visible = (locator) => locator.filter({ visible: true });
 const click = async (name, opts = {}) => { await visible(page.getByRole("button", { name, ...opts })).click(); await pause(600); };
 
-await page.goto(BASE);
+await role("patient");
 await page.getByRole("button", { name: "Load demo data" }).click();
 await page.waitForFunction(() => localStorage.getItem("clinova:data:v1")?.includes("Vikram Shah"));
 
@@ -43,8 +54,7 @@ await role("patient");
 await page.getByRole("link", { name: "Live tracker" }).click();
 await step("Patient: live tracker with wait range");
 
-await role("doctor");
-await page.getByLabel("Acting as doctor").selectOption("d3");
+await role("doctor"); // Dr. Meera Nair, d3
 await step("Doctor: Dr. Meera Nair's queue");
 await click("Start consultation");
 await click("Save and finish visit");

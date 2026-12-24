@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { confirmLock, lockSlot, type Result } from "./booking";
 import * as b from "./billing";
 import { buildDemoData } from "./demo";
+import { useSettings } from "./settings";
 import { markAllRead } from "./notifications";
 import { patientName, saveProfile, setLoginEmail, type ProfileRole } from "./profile";
 import * as q from "./queue";
@@ -13,7 +14,8 @@ import { tickWork } from "./tick";
 import * as w from "./waitlist";
 import { DataSchema, type Data, type DoctorStatus, type InvoiceLine, type Profile, type Prescription, type PreVisit } from "./types";
 
-export type Role = "patient" | "reception" | "doctor";
+import { type Role } from "./roles";
+export type { Role };
 const ROLE_KEY = "clinova:role"; // per tab (sessionStorage) so one browser can show three roles side by side
 const DOCTOR_KEY = "clinova:doctor";
 
@@ -33,16 +35,17 @@ type UI = {
   date: string; // date the patient is browsing
   rescheduleId: string | null;
   role: Role;
-  doctorId: string; // which doctor this tab acts as in the doctor role
+  signedIn: boolean; // a role is in this tab's session
+  doctorId: string; // the doctor this tab is signed in as
   toasts: Toast[];
 };
 export type Toast = { id: string; title: string; body: string };
 
-export const useStore = create<UI>(() => ({ data: null, now: Date.now(), date: localDate(Date.now()), rescheduleId: null, role: "patient", doctorId: "d1", toasts: [] }));
+export const useStore = create<UI>(() => ({ data: null, now: Date.now(), date: localDate(Date.now()), rescheduleId: null, role: "patient", signedIn: false, doctorId: "d1", toasts: [] }));
 
 export function initStore() {
   const role = sessionStorage.getItem(ROLE_KEY) as Role | null;
-  useStore.setState({ data: load(), now: Date.now(), role: role ?? "patient", doctorId: sessionStorage.getItem(DOCTOR_KEY) ?? "d1" });
+  useStore.setState({ data: load(), now: Date.now(), role: role ?? "patient", signedIn: role !== null, doctorId: sessionStorage.getItem(DOCTOR_KEY) ?? "d1" });
   const onStorage = (e: StorageEvent) => e.key === KEY && publish(useStore.getState().data, load());
   const tick = setInterval(() => {
     const now = Date.now();
@@ -62,7 +65,7 @@ export function initStore() {
 /** Stores new data and pops a toast for each notification that just arrived for the patient (patient tabs only). */
 function publish(prev: Data | null, next: Data) {
   const seen = new Set(prev?.notifications.map((n) => n.id));
-  const fresh = useStore.getState().role === "patient" && prev ? next.notifications.filter((n) => n.userId === DEMO_PATIENT_ID && !seen.has(n.id)) : [];
+  const fresh = useStore.getState().role === "patient" && useSettings.getState().popups && prev ? next.notifications.filter((n) => n.userId === DEMO_PATIENT_ID && !seen.has(n.id)) : [];
   useStore.setState((s) => ({ data: next, toasts: [...s.toasts, ...fresh.map(({ id, title, body }) => ({ id, title, body }))] }));
   for (const n of fresh) setTimeout(() => actions.dismissToast(n.id), 8000);
 }
@@ -114,22 +117,20 @@ export const actions = {
   dismissToast: (id: string) => useStore.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   // profile and login: accounts are demo-only, so there is no password to check or store
   saveProfile: (role: ProfileRole, p: Profile) => mutate((d, now) => saveProfile(d, role, useStore.getState().doctorId, p, now)),
-  signIn: async (role: Role, email: string) => {
-    actions.setRole(role);
-    if (email.trim()) await mutate((d) => ({ ok: true, data: setLoginEmail(d, role, useStore.getState().doctorId, email) }));
+  // the role comes from how someone signed in (Google for patients, a management account for staff), never from a switch
+  signIn: async (role: Role, email: string, doctorId = "d1") => {
+    sessionStorage.setItem(ROLE_KEY, role);
+    sessionStorage.setItem(DOCTOR_KEY, doctorId);
+    useStore.setState({ role, doctorId, signedIn: true });
+    if (email.trim()) await mutate((d) => ({ ok: true, data: setLoginEmail(d, role, doctorId, email) }));
   },
-  signOut: () => sessionStorage.removeItem(ROLE_KEY),
+  signOut: () => {
+    sessionStorage.removeItem(ROLE_KEY);
+    sessionStorage.removeItem(DOCTOR_KEY);
+    useStore.setState({ role: "patient", signedIn: false, doctorId: "d1" });
+  },
   setDate: (date: string) => useStore.setState({ date }),
   setRescheduleId: (rescheduleId: string | null) => useStore.setState({ rescheduleId }),
-  setRole: (role: Role) => {
-    sessionStorage.setItem(ROLE_KEY, role);
-    useStore.setState({ role });
-  },
-  setDoctorId: (doctorId: string) => {
-    sessionStorage.setItem(DOCTOR_KEY, doctorId);
-    useStore.setState({ doctorId });
-  },
-
   // queue
   issue: (i: q.IssueInput) => mutate((d, now) => q.issueToken(d, i, now)),
   checkIn: (appointmentId: string) => mutate((d, now) => q.checkIn(d, appointmentId, now)),

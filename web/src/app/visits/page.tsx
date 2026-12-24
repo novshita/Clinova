@@ -3,6 +3,7 @@ import PageTitle from "@/components/PageTitle";
 import Link from "next/link";
 import { useState } from "react";
 import { InvoiceStatus, InvoiceTable } from "@/components/InvoiceCard";
+import { useSettings } from "@/lib/settings";
 import { btn } from "@/components/queue-ui";
 import { invoiceForVisit } from "@/lib/billing";
 import { downloadRxPdf } from "@/lib/pdf";
@@ -11,7 +12,7 @@ import { patientId, useStore } from "@/lib/store";
 
 export default function MyVisits() {
   const data = useStore((s) => s.data);
-  const [lang, setLang] = useState<"en" | "hi">("en");
+  const [lang, setLang] = useState<"en" | "hi">(useSettings.getState().rxLang);
   if (!data) return <p className="text-slate-600">Loading…</p>;
   const visits = data.visits.filter((v) => v.patientId === patientId).sort((a, b) => b.startedAt - a.startedAt);
 

@@ -6,7 +6,7 @@ export const LOCK_MS = 2 * 60 * 1000;
 
 export type Result<T = object> =
   | ({ ok: true; data: Data } & T)
-  | { ok: false; code: "SLOT_TAKEN" | "INVALID_SLOT" | "LOCK_EXPIRED" | "NOT_FOUND" | "FORBIDDEN" | "BUSY" | "EMPTY" | "BAD_STATE"; message: string };
+  | { ok: false; code: "SLOT_TAKEN" | "INVALID_SLOT" | "LOCK_EXPIRED" | "NOT_FOUND" | "FORBIDDEN" | "BUSY" | "EMPTY" | "BAD_STATE" | "INVALID"; message: string };
 
 const fail = (code: Extract<Result, { ok: false }>["code"], message: string) => ({ ok: false as const, code, message });
 

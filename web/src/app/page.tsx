@@ -22,8 +22,9 @@ export default function Home() {
   const select = "min-w-48";
   return (
     <div className="space-y-6">
-      <PageTitle>Find a doctor</PageTitle>
-      <h1 className="text-4xl">Find a doctor</h1>
+      <PageTitle>Book an appointment</PageTitle>
+      <h1 className="text-4xl">Book an appointment</h1>
+      <p className="text-slate-600">Pick a day, choose a doctor, then a time. Need help right now? <Link href="/emergency" className="font-bold text-red-900 underline">Emergency and clinic phone</Link></p>
       <div className="flex flex-wrap gap-3">
         <label className="text-sm">
           <span className="sr-only">Specialty</span>

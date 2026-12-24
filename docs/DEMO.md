@@ -11,7 +11,7 @@ To start over at any point, press **Reset all data** or **Load demo data** again
 
 ## 1. The patient finds a doctor (1 min)
 *Viewing as Patient.*
-- **Find a doctor.** Filter by specialty or language; the day chips show live open slots. Point out that Dr. Kavya Iyer shows no slots (on break today) while others show counts.
+- **Book an appointment (home).** Filter by specialty or language; the day chips show live open slots. Point out that Dr. Kavya Iyer shows no slots (on break today) while others show counts.
 - Open **Dr. Asha Rao**, pick a slot. A **2-minute hold** starts with a countdown. Fill the reason and confirm. Open **My appointments** to see it, and **Notifications** for the confirmation.
 
 > Point to make: two people cannot take the same slot. The hold and a cross-tab lock make that impossible, and a test proves it with 50 simultaneous attempts.

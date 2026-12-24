@@ -5,7 +5,8 @@ import { btn, btnPrimary, StatusBadge, TokenLine, useRun } from "@/components/qu
 import { consultStats, queueFor, skippedFor } from "@/lib/queue";
 import { DEMO_PATIENT_ID } from "@/lib/seed";
 import { localDate } from "@/lib/slots";
-import { actions, DEMO_PATIENT_NAME, useStore } from "@/lib/store";
+import { patientName } from "@/lib/profile";
+import { actions, useStore } from "@/lib/store";
 
 const input = "mt-1.5 w-full";
 
@@ -22,7 +23,7 @@ export default function Reception() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const name = f.demo ? DEMO_PATIENT_NAME : f.name.trim();
+    const name = f.demo ? patientName(data!) : f.name.trim();
     if (!name) return run(Promise.resolve({ ok: false, code: "INVALID_SLOT", message: "Enter the patient's name." }));
     await run(
       actions.issue({
@@ -55,7 +56,7 @@ export default function Reception() {
             </select>
           </label>
           <label className="block font-bold text-[15px]">Patient name
-            <input className={input} disabled={f.demo} value={f.demo ? DEMO_PATIENT_NAME : f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+            <input className={input} disabled={f.demo} value={f.demo ? patientName(data) : f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           </label>
           <label className="block font-bold text-[15px]">Reason
             <input className={input} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} />

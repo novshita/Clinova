@@ -180,7 +180,26 @@ export const NotificationSchema = z.object({
   read: z.boolean(),
 });
 
+/** One flat profile shape for all three roles; each role shows only the fields it uses. */
+export const ProfileSchema = z.object({
+  name: z.string().default(""),
+  email: z.string().default(""),
+  phone: z.string().default(""),
+  dob: z.string().default(""),
+  gender: z.string().default(""),
+  bloodGroup: z.string().default(""),
+  allergies: z.string().default(""),
+  emergencyName: z.string().default(""),
+  emergencyPhone: z.string().default(""),
+  staffId: z.string().default(""),
+  registrationNo: z.string().default(""),
+  bio: z.string().default(""),
+  languages: z.string().default(""),
+});
+export type Profile = z.infer<typeof ProfileSchema>;
+
 export const DataSchema = z.object({
+  profiles: z.record(z.string(), ProfileSchema).default({}),
   waitlist: z.array(WaitlistEntrySchema).default([]),
   offers: z.array(WaitlistOfferSchema).default([]),
   notifications: z.array(NotificationSchema).default([]),

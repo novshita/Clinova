@@ -1,7 +1,8 @@
 import type { Result } from "./booking";
 import { createInvoice } from "./billing";
 import { latestRx } from "./rx";
-import { DEMO_PATIENT_ID, DEMO_PATIENT_NAME } from "./seed";
+import { patientName } from "./profile";
+import { DEMO_PATIENT_ID } from "./seed";
 import { localDate } from "./slots";
 import type { Data, DoctorStatus, Token, Visit } from "./types";
 
@@ -127,7 +128,7 @@ export function checkIn(d: Data, appointmentId: string, now: number): Result<{ t
       doctorId: a.doctorId,
       type: "APPOINTMENT",
       patientId: a.patientId,
-      patientName: a.patientId === DEMO_PATIENT_ID ? DEMO_PATIENT_NAME : "Patient",
+      patientName: a.patientId === DEMO_PATIENT_ID ? patientName(d) : "Patient",
       reason: a.preVisit?.symptoms ?? "",
       allergies: a.preVisit?.allergies ?? "",
       appointmentId: a.id,

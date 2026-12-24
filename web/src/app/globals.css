@@ -120,3 +120,11 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
   .stub-called { animation: pulse-called 2.4s ease-in-out infinite; }
 }
 @keyframes pulse-called { 50% { box-shadow: 0 0 0 4px #ffe3a0; } }
+
+/* login entrance: rise in turn, none under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: var(--d, 0s); }
+  .rise-card { animation-name: rise-card; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(1.2rem); } }
+@keyframes rise-card { from { opacity: 0; transform: translateY(1.5rem) scale(0.99); } }

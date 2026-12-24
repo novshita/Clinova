@@ -1,10 +1,12 @@
 "use client";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { btn } from "@/components/queue-ui";
 import { actions } from "@/lib/store";
 
 export default function Footer() {
-  if (usePathname() === "/display") return null;
+  const path = usePathname();
+  if (path === "/display" || path === "/login") return null;
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-[15px] text-slate-600">
@@ -12,6 +14,7 @@ export default function Footer() {
         <button className={btn} onClick={() => actions.loadDemo()}>Load demo data</button>
         <button className={`${btn} !border-red-300 !text-red-900 hover:!bg-red-50`} onClick={() => confirm("Erase all demo data in this browser?") && actions.resetAll()}>Reset all data</button>
         <span>Everything is stored in this browser only.</span>
+        <Link href="/login" className="font-bold text-accent underline">Log in screen</Link>
       </div>
     </footer>
   );

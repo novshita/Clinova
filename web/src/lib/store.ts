@@ -4,13 +4,14 @@ import { confirmLock, lockSlot, type Result } from "./booking";
 import * as b from "./billing";
 import { buildDemoData } from "./demo";
 import { markAllRead } from "./notifications";
+import { patientName, saveProfile, setLoginEmail, type ProfileRole } from "./profile";
 import * as q from "./queue";
 import * as rx from "./rx";
 import { DEMO_PATIENT_ID, DEMO_PATIENT_NAME, SAMPLE_PATIENTS, seedData } from "./seed";
 import { localDate } from "./slots";
 import { tickWork } from "./tick";
 import * as w from "./waitlist";
-import { DataSchema, type Data, type DoctorStatus, type InvoiceLine, type Prescription, type PreVisit } from "./types";
+import { DataSchema, type Data, type DoctorStatus, type InvoiceLine, type Profile, type Prescription, type PreVisit } from "./types";
 
 export type Role = "patient" | "reception" | "doctor";
 const ROLE_KEY = "clinova:role"; // per tab (sessionStorage) so one browser can show three roles side by side
@@ -101,7 +102,7 @@ export const actions = {
   staffCancel: (id: string) => mutate((d, now) => w.cancelAndRelease(d, { id }, now)), // reception may cancel any appointment
 
   // waitlist and notifications
-  joinWaitlist: (doctorId: string, from: string, to: string) => mutate((d, now) => w.joinWaitlist(d, { patientId, patientName: DEMO_PATIENT_NAME, doctorId, from, to }, now)),
+  joinWaitlist: (doctorId: string, from: string, to: string) => mutate((d, now) => w.joinWaitlist(d, { patientId, patientName: patientName(d), doctorId, from, to }, now)),
   leaveWaitlist: (entryId: string) => mutate((d, now) => w.leaveWaitlist(d, entryId, patientId, now)),
   staffRemoveFromWaitlist: (entryId: string) => mutate((d, now) => w.leaveWaitlist(d, entryId, undefined, now)),
   acceptOffer: (offerId: string) => mutate((d, now) => w.acceptOffer(d, offerId, patientId, now)),
@@ -111,6 +112,13 @@ export const actions = {
   loadDemo: () => replaceAll(buildDemoData),
   resetAll: () => replaceAll(seedData),
   dismissToast: (id: string) => useStore.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  // profile and login: accounts are demo-only, so there is no password to check or store
+  saveProfile: (role: ProfileRole, p: Profile) => mutate((d, now) => saveProfile(d, role, useStore.getState().doctorId, p, now)),
+  signIn: async (role: Role, email: string) => {
+    actions.setRole(role);
+    if (email.trim()) await mutate((d) => ({ ok: true, data: setLoginEmail(d, role, useStore.getState().doctorId, email) }));
+  },
+  signOut: () => sessionStorage.removeItem(ROLE_KEY),
   setDate: (date: string) => useStore.setState({ date }),
   setRescheduleId: (rescheduleId: string | null) => useStore.setState({ rescheduleId }),
   setRole: (role: Role) => {

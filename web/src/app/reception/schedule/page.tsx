@@ -2,7 +2,8 @@
 import PageTitle from "@/components/PageTitle";
 import { useState } from "react";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
-import { actions, DEMO_PATIENT_NAME, useStore } from "@/lib/store";
+import { patientName } from "@/lib/profile";
+import { actions, useStore } from "@/lib/store";
 
 const input = "rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm";
 
@@ -50,7 +51,7 @@ export default function Schedule() {
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {shown.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-              <span><strong>{a.slotStart.replace("T", " ")}</strong> · {doc(a.doctorId)} · {a.patientName ?? (a.patientId === "patient-demo" ? DEMO_PATIENT_NAME : "Patient")}</span>
+              <span><strong>{a.slotStart.replace("T", " ")}</strong> · {doc(a.doctorId)} · {a.patientName ?? (a.patientId === "patient-demo" ? patientName(data) : "Patient")}</span>
               <button className="rounded-lg border border-red-300 px-3 py-1 text-red-700 hover:bg-red-50" aria-label={`Cancel ${a.slotStart.replace("T", " ")} with ${doc(a.doctorId)}`} onClick={() => run(actions.staffCancel(a.id))}>Cancel</button>
             </li>
           ))}

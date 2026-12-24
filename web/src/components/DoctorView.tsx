@@ -6,6 +6,7 @@ import DatePicker from "@/components/DatePicker";
 import Link from "next/link";
 import { btn, btnPrimary } from "@/components/queue-ui";
 import { getSlots, LOCK_MS } from "@/lib/booking";
+import { getProfile } from "@/lib/profile";
 import { actions, patientId, useStore } from "@/lib/store";
 
 const mmss = (ms: number) => {
@@ -18,11 +19,12 @@ export default function DoctorView({ id }: { id: string }) {
   const { data, date, now, rescheduleId } = useStore();
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
-  const [form, setForm] = useState({ symptoms: "", allergies: "", medicines: "" });
+  const [form, setForm] = useState<{ symptoms: string; allergies: string | null; medicines: string }>({ symptoms: "", allergies: null, medicines: "" });
   if (!data) return <p className="text-slate-600">Loading…</p>;
   const doctor = data.doctors.find((d) => d.id === id);
   if (!doctor) return <p>Doctor not found.</p>;
 
+  const profileAllergies = getProfile(data, "patient", id).allergies;
   const slots = getSlots(data, id, date, now).filter((s) => s.state !== "past");
   const lock = data.appointments.find(
     (a) => a.status === "LOCKED" && a.patientId === patientId && (a.lockExpiresAt ?? 0) > now,
@@ -45,9 +47,9 @@ export default function DoctorView({ id }: { id: string }) {
     if (!lock) return;
     setError("");
     if (!form.symptoms.trim()) return setError("Describe the reason for your visit.");
-    const r = await actions.confirm(lock.id, form);
+    const r = await actions.confirm(lock.id, { ...form, allergies: form.allergies ?? profileAllergies });
     if (!r.ok) return setError(r.message);
-    setForm({ symptoms: "", allergies: "", medicines: "" });
+    setForm({ symptoms: "", allergies: null, medicines: "" });
     router.push("/appointments");
   }
 
@@ -156,7 +158,7 @@ export default function DoctorView({ id }: { id: string }) {
                 <textarea className="mt-1.5 w-full font-normal" rows={2} value={form.symptoms} onChange={(e) => setForm({ ...form, symptoms: e.target.value })} />
               </label>
               <label className="block font-bold">Allergies (optional)
-                <input className="mt-1.5 w-full font-normal" value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} />
+                <input className="mt-1.5 w-full font-normal" value={form.allergies ?? profileAllergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} />
               </label>
               <label className="block font-bold">Current medicines (optional)
                 <input className="mt-1.5 w-full font-normal" value={form.medicines} onChange={(e) => setForm({ ...form, medicines: e.target.value })} />

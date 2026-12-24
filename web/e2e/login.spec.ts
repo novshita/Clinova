@@ -50,9 +50,9 @@ test("patients sign in with a Google email (simulated) or as the demo patient", 
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await page.getByLabel("Google email").fill("meera@gmail.com");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Book an appointment" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Hello,/ })).toBeVisible();
 
   await page.goto("/login");
   await page.getByRole("button", { name: "Continue as the demo patient" }).click();
-  await expect(page.getByText("Dr. Asha Rao").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hello, Demo" })).toBeVisible();
 });

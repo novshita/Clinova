@@ -15,7 +15,7 @@ async function pickDayWithSlots(page: Page, from = 0) {
 test("a held slot follows the patient across tabs, becomes taken once confirmed, and is freed by cancelling", async ({ context }) => {
   const a = await context.newPage();
   const b = await context.newPage();
-  await a.goto("/");
+  await a.goto("/book");
   await a.getByRole("link", { name: "View slots" }).first().click();
   await a.waitForURL(/\/doctors\/d1/);
   const day = await pickDayWithSlots(a);

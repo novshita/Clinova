@@ -61,7 +61,7 @@ export default function DoctorView({ id }: { id: string }) {
   return (
     <div className="space-y-5">
       <PageTitle>{doctor.name}</PageTitle>
-      <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-accent">
+      <Link href="/book" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-accent">
         <span aria-hidden>‹</span> All doctors
       </Link>
       <div className="flex flex-wrap items-start gap-6">

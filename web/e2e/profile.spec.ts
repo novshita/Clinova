@@ -26,7 +26,7 @@ test("patient profile: validates, saves, and feeds the booking form and receptio
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Asha Kapoor");
 
   // allergies pre-fill the pre-visit form
-  await page.goto("/");
+  await page.goto("/book");
   await page.getByRole("link", { name: "View slots" }).first().click();
   await expect(page.getByRole("link", { name: "All doctors" })).toBeVisible(); // the doctor page has replaced home
   const open = page.locator("ul button:not([disabled])").filter({ visible: true });
@@ -54,6 +54,7 @@ test("doctor profile edits the public card; reception profile saves staff detail
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText(/^✔ Saved at/)).toBeVisible();
   await signIn(page, "Patient", "p@mail.test");
+  await page.goto("/book");
   await expect(page.getByText("Kannada", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
   await signIn(page, "Reception");

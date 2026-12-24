@@ -5,6 +5,7 @@ import { useState } from "react";
 import PageTitle from "@/components/PageTitle";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { tokenLabel } from "@/lib/queue";
+import { ageFrom } from "@/lib/profile";
 import { medicineById, searchMedicines } from "@/lib/medicines";
 import { downloadRxPdf } from "@/lib/pdf";
 import { checkRx, frequencyLabel, FREQUENCIES, historyFor, latestRx, plainText, timingLabel, type Work } from "@/lib/rx";
@@ -38,6 +39,8 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
 
   const locked = rx?.status === "ISSUED";
   const doctor = data?.doctors.find((d) => d.id === visit.doctorId);
+  const p = visit.patientId ? data?.profiles[visit.patientId] : undefined;
+  const age = p ? ageFrom(p.dob, now) : null;
   const history = data ? historyFor(data, visit.patientId, visit.id) : [];
   const warnings = checkRx(items, f.allergies, f.currentMedicines);
   const unacked = warnings.filter((w) => !acked.includes(w.key));
@@ -97,6 +100,22 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(18rem,1fr)_minmax(22rem,1.35fr)]">
         <div className="space-y-5">
+          <aside className={card}>
+            <h2 className="text-2xl">Patient details</h2>
+            {!p ? <p className="text-slate-600">No details on file. Ask the patient and note them here.</p> : (
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+                {([
+                  ["Age", age === null ? "" : `${age} years`], ["Gender", p.gender], ["Blood group", p.bloodGroup], ["Phone", p.phone],
+                  ["Emergency contact", [p.emergencyName, p.emergencyPhone].filter(Boolean).join(" · ")],
+                ] as const).map(([k, v]) => (
+                  <div key={k} className={k === "Emergency contact" ? "col-span-2" : ""}>
+                    <dt className="text-sm text-slate-600">{k}</dt>
+                    <dd className="font-bold">{v || "Not given"}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </aside>
           <aside className={card}>
             <h2 className="text-2xl">History</h2>
             {history.length === 0 && <p className="text-slate-600">No earlier visits on record.</p>}

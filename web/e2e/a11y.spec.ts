@@ -29,7 +29,7 @@ for (const [device, size] of Object.entries(VIEWPORTS)) {
 
     test(`patient screens (${device})`, async ({ page }) => {
       await loadDemo(page);
-      for (const path of ["/", "/appointments", "/track", "/visits", "/waitlist", "/notifications", "/doctors/d1"]) {
+      for (const path of ["/", "/book", "/appointments", "/track", "/visits", "/waitlist", "/notifications", "/doctors/d1"]) {
         await page.goto(path);
         await page.getByRole("heading", { level: 1 }).or(page.getByRole("heading", { level: 2 })).first().waitFor();
         await expectAccessible(page, path);

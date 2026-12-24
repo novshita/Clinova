@@ -8,7 +8,7 @@ import { HOME } from "@/lib/roles";
 import { patientId, useStore, type Role } from "@/lib/store";
 
 const NAV: Record<Role, [href: string, label: string][]> = {
-  patient: [["/", "Book an appointment"], ["/appointments", "My appointments"], ["/track", "Live tracker"], ["/visits", "My visits"], ["/waitlist", "Waitlist"], ["/notifications", "Notifications"]],
+  patient: [["/", "Home"], ["/book", "Book an appointment"], ["/appointments", "My appointments"], ["/track", "Live tracker"], ["/visits", "My visits"], ["/waitlist", "Waitlist"], ["/notifications", "Notifications"]],
   reception: [["/reception", "Clinic board"], ["/reception/schedule", "Appointments & waitlist"], ["/reception/billing", "Billing"], ["/reception/report", "Daily report"]],
   doctor: [["/doctor", "My queue"]],
 };

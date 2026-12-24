@@ -29,7 +29,7 @@ export default function Track() {
       ))}
       {live.length === 0 && toCheckIn.length === 0 && (
         <p className="text-slate-600">
-          No active token today. <Link href="/" className="underline">Book an appointment</Link>, or ask reception to issue a walk-in token for the demo patient.
+          No active token today. <Link href="/book" className="underline">Book an appointment</Link>, or ask reception to issue a walk-in token for the demo patient.
         </p>
       )}
       {live.map((t) => {

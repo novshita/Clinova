@@ -1,73 +1,106 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
 import Link from "next/link";
-import { useState } from "react";
+import PageTitle from "@/components/PageTitle";
 import { btn, btnPrimary } from "@/components/queue-ui";
-import DatePicker from "@/components/DatePicker";
-import { getSlots } from "@/lib/booking";
-import { useStore } from "@/lib/store";
+import { unreadFor } from "@/lib/notifications";
+import { ageFrom, getProfile } from "@/lib/profile";
+import { estimateFor, tokenLabel } from "@/lib/queue";
+import { localDate } from "@/lib/slots";
+import { patientId, useStore } from "@/lib/store";
+
+const card = "rounded-xl border border-slate-200 bg-white p-5 space-y-3";
 
 export default function Home() {
-  const { data, date, now } = useStore();
-  const [specialty, setSpecialty] = useState("");
-  const [language, setLanguage] = useState("");
+  const { data, now } = useStore();
   if (!data) return <p className="text-slate-600">Loading…</p>;
+  const me = getProfile(data, "patient", "");
+  const today = localDate(now);
+  const doc = (id: string) => data.doctors.find((d) => d.id === id);
+  const live = data.tokens.find((t) => t.patientId === patientId && t.date === today && ["WAITING", "CALLED", "IN_CONSULTATION"].includes(t.status));
+  const next = data.appointments
+    .filter((a) => a.patientId === patientId && a.status === "CONFIRMED" && a.slotStart >= `${today}T00:00`)
+    .sort((a, b) => a.slotStart.localeCompare(b.slotStart))[0];
+  const last = data.visits.filter((v) => v.patientId === patientId && v.completedAt).sort((a, b) => b.completedAt! - a.completedAt!)[0];
+  const unread = unreadFor(data, patientId).length;
+  const age = ageFrom(me.dob, now);
+  // what a doctor will see when this patient comes in: the more filled, the less to ask at the desk
+  const details = [["Date of birth", me.dob], ["Gender", me.gender], ["Blood group", me.bloodGroup], ["Phone", me.phone], ["Allergies", me.allergies], ["Emergency contact", me.emergencyPhone]] as const;
+  const missing = details.filter(([, v]) => !v).map(([k]) => k);
+  const first = me.name.split(" ")[0];
 
-  const specialties = [...new Set(data.doctors.map((d) => d.specialty))].sort();
-  const languages = [...new Set(data.doctors.flatMap((d) => d.languages))].sort();
-  const rows = data.doctors
-    .filter((d) => (!specialty || d.specialty === specialty) && (!language || d.languages.includes(language)))
-    .map((d) => ({ d, open: getSlots(data, d.id, date, now).filter((s) => s.state === "open") }));
-
-  const select = "min-w-48";
   return (
     <div className="space-y-6">
-      <PageTitle>Book an appointment</PageTitle>
-      <h1 className="text-4xl">Book an appointment</h1>
-      <p className="text-slate-600">Pick a day, choose a doctor, then a time. Need help right now? <Link href="/emergency" className="font-bold text-red-900 underline">Emergency and clinic phone</Link></p>
-      <div className="flex flex-wrap gap-3">
-        <label className="text-sm">
-          <span className="sr-only">Specialty</span>
-          <select className={select} value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
-            <option value="">All specialties</option>
-            {specialties.map((s) => <option key={s}>{s}</option>)}
-          </select>
-        </label>
-        <label className="text-sm">
-          <span className="sr-only">Language</span>
-          <select className={select} value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="">Any language</option>
-            {languages.map((l) => <option key={l}>{l}</option>)}
-          </select>
-        </label>
+      <PageTitle>Home</PageTitle>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-4xl">Hello, {first}</h1>
+          <p className="text-slate-600">Here is where your care stands today.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/book" className={btnPrimary}>Book an appointment</Link>
+          <Link href="/emergency" className={`${btn} !border-red-300 !text-red-900`}>Emergency and clinic phone</Link>
+        </div>
       </div>
-      <DatePicker />
-      {rows.length === 0 && <p className="text-slate-600">No doctors match those filters.</p>}
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map(({ d, open }) => (
-          <li key={d.id} className={`rounded-xl border bg-white p-5 space-y-4 ${open.length ? "border-slate-200" : "border-dashed border-slate-300"}`}>
-            <div className="flex items-center gap-3.5">
-              <span aria-hidden className="grid size-14 flex-none place-items-center rounded-full bg-accent-tint font-display text-xl font-extrabold text-accent">
-                {d.name.replace("Dr. ", "").split(" ").map((w) => w[0]).join("")}
-              </span>
-              <div>
-                <h2 className="text-xl">{d.name}</h2>
-                <p className="text-slate-600">{d.specialty}</p>
-              </div>
-            </div>
-            <ul className="flex flex-wrap gap-2" aria-label="Languages">
-              {d.languages.map((l) => <li key={l} className="rounded-full border-[1.5px] border-slate-300 px-3 py-0.5 text-sm font-semibold">{l}</li>)}
-            </ul>
-            <p>
-              {open.length ? <><span className="font-display text-3xl font-extrabold text-accent">{open.length}</span> <span className="font-bold">open slots</span></> : <span className="font-bold text-slate-600">No open slots this day</span>}
-              {open.length > 0 && <span className="text-slate-600"> · next {open[0].start.slice(11)}</span>}
-            </p>
-            <Link href={`/doctors/${d.id}`} className={`${open.length ? btnPrimary : btn}`}>
-              View slots
-            </Link>
-          </li>
-        ))}
-      </ul>
+
+      <div className="grid items-start gap-5 md:grid-cols-2">
+        <section className={card} aria-labelledby="h-today">
+          <h2 id="h-today" className="text-2xl">Today</h2>
+          {live ? (
+            <>
+              <p className="flex flex-wrap items-center gap-3"><span className="stub-num !w-auto !px-3">{tokenLabel(live)}</span><span className="chip chip-wait">{{ WAITING: "Waiting", CALLED: "Called, please come in", IN_CONSULTATION: "In consultation" }[live.status as "WAITING"]}</span></p>
+              <p>{doc(live.doctorId)?.name}{live.status === "WAITING" && <> · about {estimateFor(data, live, now)?.low}–{estimateFor(data, live, now)?.high} min</>}</p>
+              <Link href="/track" className={btn}>Open live tracker</Link>
+            </>
+          ) : next?.slotStart.startsWith(today) ? (
+            <>
+              <p>Your appointment is at <b>{next.slotStart.slice(11)}</b> with {doc(next.doctorId)?.name}.</p>
+              <Link href="/track" className={btnPrimary}>Check in at the clinic</Link>
+            </>
+          ) : <p className="text-slate-600">No visit today.</p>}
+        </section>
+
+        <section className={card} aria-labelledby="h-next">
+          <h2 id="h-next" className="text-2xl">Next appointment</h2>
+          {next ? (
+            <>
+              <p className="font-bold">{doc(next.doctorId)?.name} <span className="font-normal text-slate-600">· {doc(next.doctorId)?.specialty}</span></p>
+              <p>{next.slotStart.replace("T", " at ")}</p>
+              <Link href="/appointments" className={btn}>Manage appointments</Link>
+            </>
+          ) : <p className="text-slate-600">Nothing booked. <Link href="/book" className="font-bold underline">Find a doctor</Link></p>}
+        </section>
+
+        <section className={card} aria-labelledby="h-last">
+          <h2 id="h-last" className="text-2xl">Last visit</h2>
+          {last ? (
+            <>
+              <p className="font-bold">{last.date} · {doc(last.doctorId)?.name}</p>
+              <p className="text-slate-600">{last.symptoms || "No reason noted"}</p>
+              <Link href="/visits" className={btn}>My visits and prescriptions</Link>
+            </>
+          ) : <p className="text-slate-600">No visits yet.</p>}
+        </section>
+
+        <section className={card} aria-labelledby="h-notes">
+          <h2 id="h-notes" className="text-2xl">Notifications</h2>
+          <p>{unread > 0 ? <><b>{unread}</b> unread</> : "You are all caught up."}</p>
+          <Link href="/notifications" className={btn}>Open notifications</Link>
+        </section>
+      </div>
+
+      <section className={card} aria-labelledby="h-me">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="h-me" className="text-2xl">Your details, as your doctor sees them</h2>
+          <Link href="/profile" className={btn}>{missing.length ? "Complete my details" : "Edit my details"}</Link>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+          <div><dt className="text-sm text-slate-600">Age</dt><dd className="font-bold">{age === null ? "Not given" : `${age} years`}</dd></div>
+          {details.filter(([k]) => k !== "Date of birth").map(([k, v]) => (
+            <div key={k}><dt className="text-sm text-slate-600">{k}</dt><dd className="font-bold">{v || "Not given"}</dd></div>
+          ))}
+        </dl>
+        {missing.length > 0 && <p className="text-slate-600">Add your {missing.join(", ").toLowerCase()} once, and every doctor can see it before you walk in.</p>}
+      </section>
     </div>
   );
 }

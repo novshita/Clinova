@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getProfile, patientName, saveProfile, setLoginEmail } from "./profile";
+import { ageFrom, getProfile, patientName, saveProfile, setLoginEmail } from "./profile";
 import { seedData } from "./seed";
 
 const NOW = Date.parse("2026-12-24T10:00");
@@ -45,5 +45,14 @@ describe("profiles", () => {
   it("login stores the email without touching other fields", () => {
     const d = setLoginEmail(seedData(), "reception", "d1", " desk@clinic.test ");
     expect(getProfile(d, "reception", "d1")).toMatchObject({ email: "desk@clinic.test", name: "Front Desk" });
+  });
+});
+
+describe("ageFrom", () => {
+  const now = new Date("2026-06-15T10:00").getTime();
+  it("counts whole years, not yet reached this year's birthday", () => {
+    expect(ageFrom("1996-06-15", now)).toBe(30);
+    expect(ageFrom("1996-06-16", now)).toBe(29);
+    expect(ageFrom("", now)).toBeNull();
   });
 });

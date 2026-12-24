@@ -16,7 +16,7 @@ test("a patient can book from the nav and reach the emergency and clinic call li
 
 
 test("the date field opens a calendar, closes on Escape and on choosing a day", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/book");
   const trigger = page.locator("#date-trigger");
   await expect(page.getByRole("group", { name: "Calendar" })).toHaveCount(0);
   await trigger.click();

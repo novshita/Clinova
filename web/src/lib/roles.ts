@@ -5,7 +5,7 @@ export const HOME: Record<Role, string> = { patient: "/", reception: "/reception
 // Public pages need no login: the sign-in page, the waiting-room TV and the prescription check page.
 const isPublic = (p: string) => p === "/login" || p === "/display" || p.startsWith("/rx/");
 const under = (p: string, base: string) => p === base || p.startsWith(`${base}/`);
-const PATIENT = ["/", "/doctors", "/appointments", "/track", "/visits", "/waitlist", "/notifications", "/emergency"];
+const PATIENT = ["/", "/book", "/doctors", "/appointments", "/track", "/visits", "/waitlist", "/notifications", "/emergency"];
 
 /** Which screens a signed-in role may open. Everyone shares Profile and Settings. */
 export function canOpen(role: Role, path: string): boolean {

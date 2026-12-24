@@ -21,6 +21,14 @@ export function getProfile(d: Data, role: ProfileRole, doctorId: string): Profil
   return { ...EMPTY, ...base, ...d.profiles[profileId(role, doctorId)] };
 }
 
+/** Whole years since the date of birth, or null when it is not on file. */
+export function ageFrom(dob: string, now: number): number | null {
+  const b = new Date(`${dob}T00:00`);
+  if (!dob || isNaN(b.getTime())) return null;
+  const n = new Date(now);
+  return n.getFullYear() - b.getFullYear() - (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate()) ? 1 : 0);
+}
+
 const bad = (message: string) => ({ ok: false as const, code: "INVALID" as const, message });
 const digits = (s: string) => s.replace(/[\s\-()]/g, "").replace(/^\+91/, "");
 

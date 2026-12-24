@@ -9,7 +9,7 @@ export const test = base.extend({
     await context.addInitScript(() => {
       const p = location.pathname;
       if (p.startsWith("/login")) return;
-      const patientOnly = /^\/($|doctors|appointments|track|visits|waitlist|notifications)/.test(p);
+      const patientOnly = /^\/($|book|doctors|appointments|track|visits|waitlist|notifications)/.test(p);
       const role = p.startsWith("/reception") ? "reception" : p.startsWith("/doctor") && !p.startsWith("/doctors") ? "doctor" : patientOnly ? "patient" : null;
       if (role) {
         sessionStorage.setItem("clinova:role", role);

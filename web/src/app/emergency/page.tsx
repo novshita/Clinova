@@ -42,7 +42,7 @@ export default function Emergency() {
         <h2 id="urgent" className="text-2xl">Not an emergency, but you need to be seen soon?</h2>
         <p className="text-slate-600">Book the earliest open slot, or join the waitlist if the day is full.</p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/" className={btnPrimary}>Book an appointment</Link>
+          <Link href="/book" className={btnPrimary}>Book an appointment</Link>
           <Link href="/waitlist" className={btn}>Waitlist</Link>
         </div>
       </section>

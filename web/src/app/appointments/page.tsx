@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { useRouter } from "next/navigation";
 import { actions, patientId, useStore } from "@/lib/store";
 
@@ -13,14 +13,13 @@ export default function Appointments() {
 
   return (
     <div className="space-y-6">
-      <PageTitle>My appointments</PageTitle>
-      <h1 className="text-4xl">My appointments</h1>
+      <PageHeader title="My appointments" />
       {mine.length === 0 && <p className="text-slate-600">No upcoming appointments.</p>}
       <ul className="space-y-3">
         {mine.map((a) => {
           const doc = data.doctors.find((d) => d.id === a.doctorId);
           return (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 card card-tight">
               <div>
                 <p className="font-semibold">{doc?.name} <span className="font-normal text-slate-600">· {doc?.specialty}</span></p>
                 <p className="text-sm text-slate-600">{a.slotStart.replace("T", " at ")}</p>

@@ -18,6 +18,7 @@ Clinova is currently a **frontend-only** app. There is no server or database: al
 | 4. Billing | Done | Invoice raised when a visit finishes; reception adds charges and takes cash, card or UPI (mock gateway with approve and decline); patient sees the bill; daily report |
 | 5. Waitlist and notifications | Done | Waitlist for full days; a cancelled slot is offered to the first person waiting for 10 minutes, then the next; in-app inbox and toasts for confirmations, reminders (a day and an hour ahead), offers and wait-time changes over 15 minutes; reception appointments and waitlist manager |
 | 6. Polish | Done | Phone layouts, WCAG 2.2 AA checks on every screen, demo data, written demo script and a script that records the demo video |
+| Accounts and screens | Done | Role set by login (patient by simulated Google sign-in, reception and doctors by management email); patient Home dashboard; profiles with age, blood group and allergies that doctors and reception see; settings (text size, reduce motion, alerts); emergency help page |
 | AI helpers | Deferred | Needs a backend |
 
 ## Tech stack
@@ -38,7 +39,7 @@ npm run dev          # http://localhost:3000
 
 Press **Load demo data** in the footer for a clinic with history, a live queue, bills and bookings. [`docs/DEMO.md`](docs/DEMO.md) is a 6 to 8 minute walkthrough of every role. The steps below are the short version.
 
-1. Open the app and use **Viewing as** in the header to switch between Patient, Reception and Doctor. The role is kept per tab, so open one tab per role.
+1. Open the app and log in. **Patient**: Continue with Google (simulated, any email works) or Continue as the demo patient. **Clinic staff**: a management email and the password `Clinova@2026` (reception `frontdesk@clinova.example`, doctors `asha.rao@clinova.example` and five more, listed on the form). The login is kept per tab, so open one tab per role.
 2. **Reception:** click *Add sample patients*, or issue a walk-in token and tick *This is the demo patient*.
 3. **Doctor:** *Call next patient*, then *Start consultation*, build a prescription, issue it, and finish the visit.
 4. **Reception:** under *Billing*, take payment for the finished visit (card and UPI open a mock gateway where you pick approved or declined). *Daily report* shows totals.
@@ -46,7 +47,7 @@ Press **Load demo data** in the footer for a clinic with history, a live queue, 
 6. **Waitlist demo:** as reception, open *Appointments & waitlist* and press *Fully book Dr. Asha Rao's next working day*. As the patient, open *Waitlist* and join that day. Back in reception, cancel the earliest appointment: the patient gets an offer (toast, inbox, and a 10-minute countdown on the Waitlist page).
 7. Open **TV display** from the header for the waiting-room screen.
 
-There are no logins: the role switcher replaces them. Everything is stored in your browser, so clearing site data resets the demo.
+Logins are a demo: the Google sign-in is simulated and the staff password is shared and sits in the frontend code. Everything is stored in your browser, so clearing site data resets the demo.
 
 ### Tests
 
@@ -64,6 +65,7 @@ To record the demo as a video, start the app (`npm run build && npm run start --
 ```
 docs/SPEC.md           Product and technical specification (full-stack target)
 docs/DEMO.md           Demo walkthrough script
+docs/DESIGN.md         Design system: principles, tokens, components (live version at /design)
 web/
   src/app/             Screens: patient, reception, doctor, display, verify
   src/components/      Shared UI

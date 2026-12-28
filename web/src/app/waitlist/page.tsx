@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { useState } from "react";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { addDays, localDate } from "@/lib/slots";
@@ -20,8 +20,7 @@ export default function Waitlist() {
 
   return (
     <div className="space-y-8 max-w-2xl">
-      <PageTitle>Waitlist</PageTitle>
-      <h1 className="text-4xl">Waitlist</h1>
+      <PageHeader title="Waitlist" />
       {alert}
 
       {offers.map((o) => (
@@ -36,7 +35,7 @@ export default function Waitlist() {
         </section>
       ))}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <section className="card card-tight space-y-3">
         <h2 className="font-semibold">Join a waitlist</h2>
         <p className="text-sm text-slate-600">Only for days with no open slots. If one is cancelled, the first person waiting gets 10 minutes to take it.</p>
         <form className="flex flex-wrap items-end gap-3 text-sm" onSubmit={(e) => { e.preventDefault(); run(actions.joinWaitlist(f.doctorId, f.from, f.to)); }}>
@@ -56,7 +55,7 @@ export default function Waitlist() {
         {entries.length === 0 && <p className="text-sm text-slate-600">None yet.</p>}
         <ul className="space-y-2">
           {entries.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+            <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 card !p-3 text-sm">
               <span>{doc(e.doctorId)?.name} · {e.from === e.to ? e.from : `${e.from} to ${e.to}`}</span>
               <span className="flex items-center gap-3">
                 <span>{STATUS[e.status]}</span>

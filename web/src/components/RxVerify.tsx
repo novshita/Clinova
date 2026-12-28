@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { medicineById } from "@/lib/medicines";
 import { isSuperseded } from "@/lib/rx";
 import { useStore } from "@/lib/store";
@@ -16,8 +16,7 @@ export default function RxVerify({ id }: { id: string }) {
   const superseded = isSuperseded(data, rx);
   return (
     <div className="max-w-xl space-y-4">
-      <PageTitle>Prescription check</PageTitle>
-      <h1 className="text-4xl">Prescription check</h1>
+      <PageHeader title="Prescription check" eyebrow="Verification" />
       <p className={`rounded-lg px-3 py-2 text-sm ${superseded ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"}`}>
         {superseded ? "⚠ Superseded: a newer version has been issued." : "✔ Valid issued prescription."} Version {rx.version}.
       </p>

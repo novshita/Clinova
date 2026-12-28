@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { btnPrimary, mmss, StatusBadge, useRun } from "@/components/queue-ui";
 import { CALL_TIMEOUT_MS, estimateFor, queueFor, tokenLabel } from "@/lib/queue";
@@ -18,11 +18,10 @@ export default function Track() {
 
   return (
     <div className="space-y-6 max-w-xl">
-      <PageTitle>Live tracker</PageTitle>
-      <h1 className="text-4xl">Live tracker</h1>
+      <PageHeader title="Live tracker" />
       {alert}
       {toCheckIn.map((a) => (
-        <div key={a.id} className="rounded-xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3">
+        <div key={a.id} className="card card-tight flex items-center justify-between gap-3">
           <p className="text-sm">Your appointment at {a.slotStart.slice(11)} with {data.doctors.find((d) => d.id === a.doctorId)?.name}</p>
           <button className={btnPrimary} onClick={() => run(actions.checkIn(a.id))}>I’m here · check in</button>
         </div>
@@ -37,7 +36,7 @@ export default function Track() {
         const est = estimateFor(data, t, now);
         const mine = t.status !== "WAITING";
         return (
-          <section key={t.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3" aria-live="polite">
+          <section key={t.id} className="card space-y-3" aria-live="polite">
             <div className="flex items-center justify-between gap-2">
               <p className="font-semibold">{doc.name}</p>
               <StatusBadge status={doc.status} />

@@ -21,10 +21,12 @@ test("patient home shows the details a doctor will see, and the doctor sees them
 
   await Promise.all([reception.goto("/reception"), doctor.goto("/doctor")]);
   await reception.getByLabel(/demo patient/).check();
+  await expect(reception.getByText("30 years · Blood group B+")).toBeVisible(); // reception sees them while issuing
   await reception.getByLabel("Reason").fill("Cough");
   await reception.getByRole("button", { name: "Issue token" }).click();
   await patient.reload();
   await expect(patient.getByText("Called, please come in").or(patient.getByText("Waiting", { exact: true })).first()).toBeVisible();
+  await expect(doctor.getByText("30 y · Blood B+").first()).toBeVisible(); // and in the doctor's queue
   await doctor.getByRole("button", { name: "Call next patient" }).click();
   await doctor.getByRole("button", { name: "Start consultation" }).click();
   await doctor.waitForURL(/\/doctor\/visit\//);

@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { useState } from "react";
 import { btn, btnPrimary } from "@/components/queue-ui";
@@ -22,9 +22,10 @@ export default function Book() {
   const select = "min-w-48";
   return (
     <div className="space-y-6">
-      <PageTitle>Book an appointment</PageTitle>
-      <h1 className="text-4xl">Book an appointment</h1>
-      <p className="text-slate-600">Pick a day, choose a doctor, then a time. Need help right now? <Link href="/emergency" className="font-bold text-red-900 underline">Emergency and clinic phone</Link></p>
+      <PageHeader
+        title="Book an appointment"
+        lead={<>Pick a day, choose a doctor, then a time. Need help right now? <Link href="/emergency" className="font-bold text-red-900 underline">Emergency and clinic phone</Link></>}
+      />
       <div className="flex flex-wrap gap-3">
         <label className="text-sm">
           <span className="sr-only">Specialty</span>

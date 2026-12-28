@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { btn } from "@/components/queue-ui";
 import { actions } from "@/lib/store";
@@ -13,6 +14,7 @@ export default function Footer() {
         <button className={btn} onClick={() => actions.loadDemo()}>Load demo data</button>
         <button className={`${btn} !border-red-300 !text-red-900 hover:!bg-red-50`} onClick={() => confirm("Erase all demo data in this browser?") && actions.resetAll()}>Reset all data</button>
         <span>Everything is stored in this browser only.</span>
+        <Link href="/design" className="ml-auto inline-flex min-h-11 items-center font-semibold underline">Design system</Link>
       </div>
     </footer>
   );

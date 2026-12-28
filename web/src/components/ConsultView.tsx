@@ -70,7 +70,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
   const token = data?.tokens.find((t) => t.id === visit.tokenId);
   const field = "mt-1.5 w-full font-normal";
   const lbl = "block font-bold text-[15px]";
-  const card = "rounded-xl border border-slate-200 bg-white p-5 space-y-3";
+  const card = "card space-y-3";
   return (
     <div className="space-y-5">
       <PageTitle>{`Consultation · ${visit.patientName}`}</PageTitle>
@@ -101,7 +101,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(18rem,1fr)_minmax(22rem,1.35fr)]">
         <div className="space-y-5">
           <aside className={card}>
-            <h2 className="text-2xl">Patient details</h2>
+            <h2>Patient details</h2>
             {!p ? <p className="text-slate-600">No details on file. Ask the patient and note them here.</p> : (
               <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
                 {([
@@ -117,7 +117,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
             )}
           </aside>
           <aside className={card}>
-            <h2 className="text-2xl">History</h2>
+            <h2>History</h2>
             {history.length === 0 && <p className="text-slate-600">No earlier visits on record.</p>}
             {history.map(({ visit: v, rx: r }) => (
               <div key={v.id} className="space-y-1 border-t-[1.5px] border-slate-200 pt-3">
@@ -128,7 +128,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
             ))}
           </aside>
           <section className={card}>
-            <h2 className="text-2xl">Vitals</h2>
+            <h2>Vitals</h2>
             <div className="grid grid-cols-2 gap-3">
               {(["bp", "pulse", "temp", "weight"] as const).map((k) => (
                 <label key={k} className={lbl}>{{ bp: "BP (mmHg)", pulse: "Pulse (bpm)", temp: "Temp (°C)", weight: "Weight (kg)" }[k]}
@@ -140,7 +140,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
         </div>
 
         <section className={card}>
-          <h2 className="text-2xl">Consultation notes</h2>
+          <h2>Consultation notes</h2>
           <label className={lbl}>Allergies
             <input className={`${field} ${f.allergies ? "!border-amber-400 !bg-amber-50" : ""}`} value={f.allergies} onChange={(e) => setF({ ...f, allergies: e.target.value })} />
           </label>
@@ -154,7 +154,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
         </section>
 
         <section className="space-y-4 rounded-xl border-2 border-accent bg-white p-5">
-          <h2 className="text-2xl">Prescription {rx && <span className="font-sans text-base font-normal text-slate-600">· v{rx.version} {rx.status === "ISSUED" ? "issued" : "draft"}</span>}</h2>
+          <h2>Prescription {rx && <span className="font-sans text-base font-normal text-slate-600">· v{rx.version} {rx.status === "ISSUED" ? "issued" : "draft"}</span>}</h2>
 
           {!locked && (
             <div className="space-y-2">

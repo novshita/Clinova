@@ -37,7 +37,7 @@ export default function Header() {
   });
 
   return (
-    <header className="border-b-[1.5px] border-slate-200 bg-white">
+    <header className="app-header border-b-[1.5px] border-slate-200 bg-white">
       <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 sm:gap-x-5 sm:px-6">
         <Link href={HOME[role]} className="flex items-center gap-2 font-display text-2xl font-extrabold text-[#0b5f5f]">
           <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b5f5f" /><path d="M16 8v16M8 16h16" stroke="#f6b93b" strokeWidth="4" strokeLinecap="round" /></svg>

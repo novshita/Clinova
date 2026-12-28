@@ -36,7 +36,7 @@ export default function SettingsPage() {
   const s = useSettings();
   const role = useStore((st) => st.role);
   const [done, setDone] = useState("");
-  const card = "space-y-5 rounded-xl border border-slate-200 bg-white p-6";
+  const card = "space-y-5 card";
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => {
     setSetting(k, v);
     setDone("Saved");
@@ -46,13 +46,13 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageTitle>Settings</PageTitle>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-4xl">Settings</h1>
+        <h1>Settings</h1>
         <p role="status" className="font-semibold text-emerald-900">{done && `✔ ${done}. Changes apply straight away.`}</p>
       </div>
       <p className="text-slate-600">These are stored in this browser only and apply to every role.</p>
 
       <section className={card} aria-labelledby="appearance">
-        <h2 id="appearance" className="text-2xl">Appearance</h2>
+        <h2 id="appearance">Appearance</h2>
         <Choice label="Text size" hint="Makes all text and buttons larger." value={s.textSize} options={SIZES} onChange={(v) => set("textSize", v)} />
         <Toggle label="Reduce motion" hint="Turns off fades and the pulsing on called tokens." checked={s.reduceMotion} onChange={(v) => set("reduceMotion", v)} />
       </section>
@@ -60,18 +60,18 @@ export default function SettingsPage() {
       {role === "patient" && (
         <>
           <section className={card} aria-labelledby="alerts">
-            <h2 id="alerts" className="text-2xl">Notifications</h2>
+            <h2 id="alerts">Notifications</h2>
             <Toggle label="Pop-up alerts" hint="Show a pop-up when a new notification arrives. The Notifications page always keeps the full list." checked={s.popups} onChange={(v) => set("popups", v)} />
           </section>
           <section className={card} aria-labelledby="rxlang">
-            <h2 id="rxlang" className="text-2xl">Prescriptions</h2>
+            <h2 id="rxlang">Prescriptions</h2>
             <Choice label="Default language" hint="The language My visits opens in. You can still switch it there." value={s.rxLang} options={LANGS} onChange={(v) => set("rxLang", v)} />
           </section>
         </>
       )}
 
       <section className={card} aria-labelledby="data">
-        <h2 id="data" className="text-2xl">Demo data</h2>
+        <h2 id="data">Demo data</h2>
         <p className="text-slate-600">Everything in this demo is synthetic and lives in this browser. Loading demo data replaces what is here, including profile edits.</p>
         <div className="flex flex-wrap gap-3">
           <button className={btn} onClick={async () => { await actions.loadDemo(); setDone("Demo data loaded"); }}>Load demo data</button>

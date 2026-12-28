@@ -27,13 +27,13 @@ export default function DoctorScreen() {
       <PageTitle>My queue</PageTitle>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-4xl">My queue</h1>
+          <h1>My queue</h1>
           <p className="text-lg text-slate-600">{doc.name} · {doc.specialty}</p>
         </div>
         <StatusBadge status={doc.status} big />
       </div>
 
-      <div role="group" aria-label="Set my status" className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-3">
+      <div role="group" aria-label="Set my status" className="flex flex-wrap gap-2 card !p-3">
         <span className="self-center text-sm text-slate-600 mr-2">My status</span>
         {SETTABLE.map(([s, label]) => (
           <button key={s} aria-pressed={doc.status === s} className={doc.status === s ? btnPrimary : btn} onClick={() => run(actions.setStatus(doc.id, s))}>{label}</button>
@@ -41,7 +41,7 @@ export default function DoctorScreen() {
       </div>
       {alert}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3" aria-live="polite">
+      <section className="card card-tight space-y-3" aria-live="polite">
         {!room && (
           <>
             <p className="text-slate-600">{waiting.length ? `${waiting.length} waiting.` : "Nobody is waiting."}</p>
@@ -79,7 +79,7 @@ export default function DoctorScreen() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+      <section className="card card-tight space-y-2">
         <h2 className="font-semibold">Waiting ({waiting.length})</h2>
         <ol className="space-y-2">
           {waiting.map((t, i) => (

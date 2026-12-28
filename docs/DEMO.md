@@ -1,36 +1,38 @@
 # Clinova demo script
 
-A 6 to 8 minute walkthrough that touches every role. Everything runs in one browser, so you can use one tab and the **Viewing as** switcher, or open one tab per role and watch them stay in sync.
+A 6 to 8 minute walkthrough that touches every role. Everything runs in one browser. Each role signs in separately, and the login is kept per tab, so open one tab per role and watch them stay in sync.
 
 ## Before you start
-1. Run the app: `cd web && npm run dev`, then open http://localhost:3000.
-2. Press **Load demo data** in the footer. This gives a clinic mid-morning: three days of history, a live queue, a doctor on break, a doctor off, bills waiting, upcoming bookings, and one fully booked day for the waitlist.
-3. Optional: open **TV display** (header link) in a second window and keep it visible.
+1. Run the app: `cd web && npm run dev`, then open http://localhost:3000. You land on the log-in page.
+2. Log in as the patient: **Patient → Continue as the demo patient**. The Google button is simulated: any email works. Then press **Load demo data** in the footer. This gives a clinic mid-morning: three days of history, a live queue, a doctor on break, a doctor off, bills waiting, upcoming bookings, and one fully booked day for the waitlist.
+3. Staff tabs: **Clinic staff** on the log-in page. Reception is `frontdesk@clinova.example`, and each doctor has their own account (`asha.rao@`, `imran.qureshi@`, `meera.nair@`, `rohan.mehta@`, `kavya.iyer@`, `sameer.joshi@clinova.example`). The password for all is `Clinova@2026`, and the form lists them. Staff accounts come from the clinic's management; patients use Google.
+4. Optional: open **TV display** (header link, staff only) in a second window and keep it visible.
 
 To start over at any point, press **Reset all data** or **Load demo data** again.
 
 ## 1. The patient finds a doctor (1 min)
-*Viewing as Patient.*
-- **Book an appointment (home).** Filter by specialty or language; the day chips show live open slots. Point out that Dr. Kavya Iyer shows no slots (on break today) while others show counts.
+*Logged in as the patient.*
+- **Home** is the dashboard: today's token, next appointment, last visit, notifications, and the details doctors will see (age, blood group, allergies). Open **Profile** from the user icon, fill in date of birth, blood group and allergies, and save.
+- **Book an appointment.** Filter by specialty or language; the day chips show live open slots. Point out that Dr. Kavya Iyer shows no slots (on break today) while others show counts.
 - Open **Dr. Asha Rao**, pick a slot. A **2-minute hold** starts with a countdown. Fill the reason and confirm. Open **My appointments** to see it, and **Notifications** for the confirmation.
 
 > Point to make: two people cannot take the same slot. The hold and a cross-tab lock make that impossible, and a test proves it with 50 simultaneous attempts.
 
 ## 2. Reception issues a walk-in (1 min)
-*Viewing as Reception.*
+*Logged in as reception (`frontdesk@clinova.example`).*
 - **Clinic board** shows every doctor with status, queue length and a wait estimate for a new arrival. Dr. Zoya's emergency token (E) sits first in Dr. Imran Qureshi's queue.
-- Issue a walk-in: doctor **Dr. Meera Nair**, tick **This is the demo patient**, reason "Sore throat", allergies "Penicillin". Press **Issue token**.
+- Issue a walk-in: doctor **Dr. Meera Nair**, tick **This is the demo patient** (their age, blood group and allergies appear and the allergies pre-fill), reason "Sore throat", allergies "Penicillin". Press **Issue token**.
 
 ## 3. The patient tracks the queue (30 sec)
-*Viewing as Patient → Live tracker.*
+*Patient tab → Live tracker.*
 - Shows the token, people ahead, and a range such as "about 15 min, likely 12 to 18 min".
 - On the **TV display**, Dr. Meera Nair already has a patient called ("please come in").
 
 ## 4. The doctor runs the visit (2 min)
-*Viewing as Doctor, choose Dr. Meera Nair.*
+*Logged in as Dr. Meera Nair (`meera.nair@clinova.example`).* Queue rows show each patient's age, gender and blood group.
 - **Start consultation** for the patient who was called, then open it and **Save and finish visit**.
 - **Call next patient**: the demo patient is called. Watch the tracker, the TV and reception update at once (under a second).
-- **Start consultation** → **Open consultation**. Note the history panel, vitals, notes.
+- **Start consultation** → **Open consultation**. Note the **Patient details** card (age, blood group, phone, emergency contact), the history panel, vitals and notes.
 - Search "amox" and add **Amoxicillin**, then add **Cetirizine**. An **allergy warning** appears because of the penicillin allergy. **Issue prescription** stays disabled until the warning is acknowledged.
 - Tick the warning, set a follow-up date, **Issue prescription**. The prescription locks (versions are immutable). Show **Download PDF** (with QR code) and **Revise (new version)**.
 - **Save and finish visit.** An invoice is created automatically.
@@ -38,11 +40,11 @@ To start over at any point, press **Reset all data** or **Load demo data** again
 > Point to make: the AI never decides anything here. Warnings are plain rules over a mock medicine catalog, and every acknowledgement is logged.
 
 ## 5. The patient reads the prescription (30 sec)
-*Viewing as Patient → My visits.*
+*Patient tab → My visits.*
 - The new prescription in plain language. Press **हिंदी** for the Hindi version. The bill shows as unpaid, with "Pay at the reception desk".
 
 ## 6. Reception collects payment (1 min)
-*Viewing as Reception → Billing.*
+*Reception tab → Billing.*
 - Add a charge if you like, then **Card → Continue → Simulate declined**: the attempt is recorded, the invoice stays unpaid. Try again with **Simulate approved**: it flips to **Paid**.
 - Switch to the patient tab: the bill is already **Paid**.
 - **Daily report** shows patients seen, invoiced, collected, outstanding, and the per-doctor table.

@@ -2,6 +2,8 @@
 import { useState } from "react";
 import type { Result } from "@/lib/booking";
 import { tokenLabel } from "@/lib/queue";
+import { ageFrom } from "@/lib/profile";
+import { useStore } from "@/lib/store";
 import type { DoctorStatus, Token } from "@/lib/types";
 
 // Status is never colour alone: every badge carries an icon and a text label.
@@ -37,6 +39,11 @@ const TOKEN_CHIP: Record<string, [cls: string, icon: string, label: string]> = {
 
 /** The token stub: one ticket shape on every screen. Status shows as colour, word and icon. */
 export function TokenLine({ t, extra }: { t: Token; extra?: React.ReactNode }) {
+  // staff screens only (never the waiting-room TV): age, gender and blood group from the patient's profile
+  const p = useStore((s) => (t.patientId ? s.data?.profiles[t.patientId] : undefined));
+  const now = useStore((s) => s.now);
+  const age = p ? ageFrom(p.dob, now) : null;
+  const facts = [age === null ? "" : `${age} y`, p?.gender, p?.bloodGroup && `Blood ${p.bloodGroup}`].filter(Boolean).join(" · ");
   const emerg = t.type === "EMERGENCY";
   const [cls, icon, label] = TOKEN_CHIP[t.status] ?? TOKEN_CHIP.WAITING;
   const tone = emerg ? "stub-emerg" : t.status === "CALLED" ? "stub-called" : t.status === "SKIPPED" ? "stub-skip" : "";
@@ -57,6 +64,7 @@ export function TokenLine({ t, extra }: { t: Token; extra?: React.ReactNode }) {
             {t.allergies && <span className="ml-2 font-semibold text-amber-900">⚠ Allergy: {t.allergies}</span>}
           </p>
         )}
+        {facts && <p className="font-semibold">{facts}</p>}
         {extra && <div className="flex flex-wrap items-center gap-2">{extra}</div>}
       </div>
     </div>
@@ -77,9 +85,10 @@ export function useRun() {
   return { run, alert };
 }
 
-const btnBase = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 px-4 font-bold disabled:cursor-not-allowed disabled:!border-slate-100 disabled:!bg-slate-100 disabled:!text-slate-600";
-export const btn = `${btnBase} border-accent bg-white text-accent hover:bg-accent-tint`;
-export const btnPrimary = `${btnBase} border-accent bg-accent text-white hover:brightness-110`;
+export const btn = "btn btn-secondary";
+export const btnPrimary = "btn btn-primary";
+export const btnQuiet = "btn btn-quiet";
+export const btnDanger = "btn btn-danger";
 export const mmss = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

@@ -47,7 +47,7 @@ function ProfileForm({ role, doctorId }: { role: Role; doctorId: string }) {
       <div className="flex flex-wrap items-center gap-4">
         <span aria-hidden className="grid size-20 flex-none place-items-center rounded-full bg-accent-tint font-display text-3xl font-extrabold text-accent">{initials}</span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-4xl">{stored.name}</h1>
+          <h1>{stored.name}</h1>
           <p className="flex flex-wrap items-center gap-2 text-slate-600">
             <span className="chip chip-consult">{ROLE_LABEL[role]}</span>
             {doc && <span>{doc.specialty}</span>}
@@ -58,16 +58,16 @@ function ProfileForm({ role, doctorId }: { role: Role; doctorId: string }) {
       </div>
 
       <form onSubmit={save} className="space-y-5">
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-2xl">Account</h2>
+        <section className="space-y-4 card">
+          <h2>Account</h2>
           <label className={lbl}>Email (your login)
             <input type="email" autoComplete="email" className={field} value={p.email} onChange={set("email")} />
           </label>
           <p className="text-slate-600">Demo accounts have no password. Your login is the email above, and it is stored only in this browser.</p>
         </section>
 
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-2xl">Personal details</h2>
+        <section className="space-y-4 card">
+          <h2>Personal details</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {role === "doctor" ? (
               <>
@@ -115,8 +115,8 @@ function ProfileForm({ role, doctorId }: { role: Role; doctorId: string }) {
         </section>
 
         {role === "patient" && (
-          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-2xl">Health and emergency contact</h2>
+          <section className="space-y-4 card">
+            <h2>Health and emergency contact</h2>
             <label className={lbl}>Allergies
               <input className={field} value={p.allergies} onChange={set("allergies")} placeholder="For example, Penicillin" />
             </label>
@@ -133,8 +133,8 @@ function ProfileForm({ role, doctorId }: { role: Role; doctorId: string }) {
         )}
 
         {role === "doctor" && (
-          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-2xl">Public profile</h2>
+          <section className="space-y-4 card">
+            <h2>Public profile</h2>
             <label className={lbl}>Languages (separate with commas)
               <input className={field} value={p.languages} onChange={set("languages")} />
             </label>

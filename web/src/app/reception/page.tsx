@@ -1,11 +1,11 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { useState } from "react";
 import { btn, btnPrimary, StatusBadge, TokenLine, useRun } from "@/components/queue-ui";
 import { consultStats, queueFor, skippedFor } from "@/lib/queue";
 import { DEMO_PATIENT_ID } from "@/lib/seed";
 import { localDate } from "@/lib/slots";
-import { patientName } from "@/lib/profile";
+import { ageFrom, getProfile, patientName } from "@/lib/profile";
 import { actions, useStore } from "@/lib/store";
 
 const input = "mt-1.5 w-full";
@@ -16,6 +16,8 @@ export default function Reception() {
   const [f, setF] = useState({ doctorId: "d1", name: "", reason: "", allergies: "", emergency: false, demo: false });
   if (!data) return <p className="text-slate-600">Loading…</p>;
   const today = localDate(now);
+  const me = getProfile(data, "patient", "");
+  const age = ageFrom(me.dob, now);
 
   const awaiting = data.appointments.filter(
     (a) => a.status === "CONFIRMED" && a.slotStart.startsWith(today) && !data.tokens.some((t) => t.appointmentId === a.id),
@@ -40,16 +42,12 @@ export default function Reception() {
 
   return (
     <div className="space-y-8">
-      <PageTitle>Clinic board</PageTitle>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-4xl">Clinic board</h1>
-        <button className={btn} onClick={() => run(actions.addSamples())}>Add sample patients</button>
-      </div>
+      <PageHeader title="Clinic board" lead="Every doctor, their queue and the wait for a new arrival." actions={<button className={btn} onClick={() => run(actions.addSamples())}>Add sample patients</button>} />
       {alert}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-          <h2 className="text-2xl">Walk-in or emergency token</h2>
+        <form onSubmit={submit} className="card space-y-3">
+          <h2>Walk-in or emergency token</h2>
           <label className="block font-bold text-[15px]">Doctor
             <select className={input} value={f.doctorId} onChange={(e) => setF({ ...f, doctorId: e.target.value })}>
               {data.doctors.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.specialty}</option>)}
@@ -65,12 +63,13 @@ export default function Reception() {
             <input className={input} value={f.allergies} onChange={(e) => setF({ ...f, allergies: e.target.value })} />
           </label>
           <label className="flex items-center gap-2.5"><input type="checkbox" checked={f.emergency} onChange={(e) => setF({ ...f, emergency: e.target.checked })} /> Emergency (goes first)</label>
-          <label className="flex items-center gap-2.5"><input type="checkbox" checked={f.demo} onChange={(e) => setF({ ...f, demo: e.target.checked })} /> This is the demo patient (trackable from the patient screen)</label>
+          <label className="flex items-center gap-2.5"><input type="checkbox" checked={f.demo} onChange={(e) => setF({ ...f, demo: e.target.checked, allergies: e.target.checked && !f.allergies ? me.allergies : f.allergies })} /> This is the demo patient (trackable from the patient screen)</label>
+          {f.demo && <p className="rounded-lg bg-slate-100 px-3 py-2 font-semibold">{[age === null ? "" : `${age} years`, me.gender, me.bloodGroup && `Blood group ${me.bloodGroup}`, me.phone].filter(Boolean).join(" · ") || "No details on file for this patient."}</p>}
           <button className={btnPrimary}>Issue token</button>
         </form>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-          <h2 className="text-2xl">Appointments awaiting check-in today</h2>
+        <section className="card space-y-3">
+          <h2>Appointments awaiting check-in today</h2>
           {awaiting.length === 0 && <p className="text-sm text-slate-600">None.</p>}
           <ul className="space-y-2">
             {awaiting.map((a) => (
@@ -91,10 +90,10 @@ export default function Reception() {
           const skipped = skippedFor(data, doc.id, today);
           const wait = Math.round(consultStats(data, doc.id).avg * queue.length);
           return (
-            <li key={doc.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <li key={doc.id} className="card space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-2xl">{doc.name}</h2>
+                  <h2>{doc.name}</h2>
                   <p className="text-sm text-slate-600">{doc.specialty}</p>
                 </div>
                 <StatusBadge status={doc.status} />

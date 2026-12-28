@@ -21,14 +21,14 @@ export default function Report() {
   return (
     <div className="space-y-6">
       <PageTitle>Daily report</PageTitle>
-      <h1 className="text-4xl">Daily report · {date}</h1>
-      <div className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <h1>Daily report · {date}</h1>
+      <div className="grid gap-4 card sm:grid-cols-2 lg:grid-cols-4">
         {tile("Patients seen", r.seen, `${r.noShows} no-show${r.noShows === 1 ? "" : "s"} · ${r.stillWaiting} still in queue`)}
         {tile("Invoiced", rupees(r.invoiced))}
         {tile("Collected", rupees(r.collected), r.byMethod.map((m) => `${m.method.toLowerCase()} ${rupees(m.amount)}`).join(" · "))}
         {tile("Outstanding", rupees(r.outstanding), r.failedPayments ? `${r.failedPayments} declined payment${r.failedPayments === 1 ? "" : "s"}` : undefined)}
       </div>
-      <div role="region" aria-label="Per-doctor totals, scrollable" tabIndex={0} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div role="region" aria-label="Per-doctor totals, scrollable" tabIndex={0} className="overflow-x-auto card !p-0">
         <table className="w-full text-sm">
           <caption className="sr-only">Per-doctor totals</caption>
           <thead className="bg-slate-50 text-left font-bold">

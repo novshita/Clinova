@@ -7,6 +7,18 @@
   --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
   --color-accent: var(--accent);
   --color-accent-tint: var(--accent-tint);
+  /* elevation: four layered, ink-tinted steps (never pure black) */
+  --shadow-xs: 0 1px 2px rgb(20 38 43 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(20 38 43 / 0.06), 0 2px 8px -2px rgb(20 38 43 / 0.08);
+  --shadow-md: 0 2px 4px rgb(20 38 43 / 0.06), 0 8px 20px -6px rgb(20 38 43 / 0.14);
+  --shadow-lg: 0 4px 8px rgb(20 38 43 / 0.06), 0 18px 40px -10px rgb(20 38 43 / 0.22);
+  --text-small: 0.875rem;
+  --text-caption: 0.75rem;
+  --color-canvas: #f3f7f6;
+  --color-surface: #ffffff;
+  --color-line: #cbd8d6;
+  --color-ink: #14262b;
+  --color-ink-muted: #4a5e63;
   --radius-lg: 0.875rem;
   --radius-xl: 1.25rem;
   --radius-2xl: 1.25rem;
@@ -54,6 +66,22 @@
 :root {
   --accent: #0b5f5f;
   --accent-tint: #d6eeeb;
+
+  /* spacing: a 4px base, used in steps (4 8 12 16 24 32 48 64) */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-6: 1.5rem; --space-8: 2rem; --space-12: 3rem; --space-16: 4rem;
+  /* type scale (rem, so the Text size setting scales it all): minor third, fluid at the top */
+  --fs-display: clamp(2.5rem, 1.6rem + 3.5vw, 3.75rem);
+  --fs-h1: clamp(1.875rem, 1.55rem + 1.3vw, 2.5rem);
+  --fs-h2: 1.5rem;
+  --fs-h3: 1.1875rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.75rem;
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
 }
 /* each role swaps only its accent */
 [data-role="reception"] { --accent: #3a3f8c; --accent-tint: #e5e6f6; }
@@ -64,11 +92,18 @@ body {
   color: #14262b;
   font-family: var(--font-figtree), var(--font-devanagari), system-ui, sans-serif;
 }
-h1, h2, h3 {
-  font-family: var(--font-bricolage), var(--font-figtree), sans-serif;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  font-weight: 800;
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-bricolage), var(--font-figtree), sans-serif;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  h1 { font-size: var(--fs-h1); }
+  h2 { font-size: var(--fs-h2); }
+  h3 { font-size: var(--fs-h3); }
+  p, li, dd { text-wrap: pretty; }
 }
 
 /* firm 1.5px outlines carry structure instead of shadows */
@@ -131,3 +166,50 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 
 /* Settings: reduce motion switch */
 [data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
+
+
+/* ---------- components (in the components layer, so a Tailwind utility can still override them) ---------- */
+@layer components {
+  /* surfaces: canvas < card < raised < overlay. A card is outline plus a whisper of shadow. */
+  .card { background: var(--color-surface); border: 1.5px solid var(--color-line); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); padding: var(--space-6); }
+  .card-tight { padding: var(--space-4); }
+  .card-raised { box-shadow: var(--shadow-md); }
+  .card-link { transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .card-link:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--accent); }
+  .overlay { background: var(--color-surface); border: 1.5px solid var(--color-line); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+
+  /* buttons: one height (44px), three weights, one pressed state */
+  .btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: var(--space-2); border-radius: 0.75rem; border: 2px solid var(--accent); padding-inline: var(--space-4); font-weight: 700; line-height: 1.2; cursor: pointer; transition: background-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast), filter var(--dur-fast); }
+  .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+  .btn:disabled { cursor: not-allowed; border-color: #e6eded; background: #e6eded; color: #4a5e63; box-shadow: none; }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.12); box-shadow: var(--shadow-md); }
+  .btn-secondary { background: #fff; color: var(--accent); }
+  .btn-secondary:hover:not(:disabled) { background: var(--accent-tint); }
+  .btn-quiet { border-color: transparent; background: transparent; color: var(--accent); }
+  .btn-quiet:hover:not(:disabled) { background: var(--accent-tint); }
+  .btn-danger { border-color: #b3261e; background: #fff; color: #8f1d17; }
+  .btn-danger:hover:not(:disabled) { background: #fdeceb; }
+
+  /* page header: eyebrow (where you are), title, optional lead and actions */
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+  .eyebrow { margin-bottom: var(--space-1); font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  .lead { max-width: 60ch; font-size: 1.0625rem; color: var(--color-ink-muted); }
+
+  /* data: label above value, tiles for headline numbers */
+  .kv dt { font-size: var(--fs-small); color: var(--color-ink-muted); }
+  .kv dd { font-weight: 700; }
+  .tile { background: var(--color-surface); border: 1.5px solid var(--color-line); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); padding: var(--space-4) var(--space-6); border-top: 4px solid var(--accent); }
+  .tile-value { font-family: var(--font-bricolage), sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .tile-label { font-size: var(--fs-small); color: var(--color-ink-muted); }
+
+  /* empty state: say what is missing and what to do next */
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border: 1.5px dashed #6b8084; border-radius: var(--radius-xl); padding: var(--space-6); color: var(--color-ink-muted); }
+
+  /* a quiet section divider with a label */
+  .section-label { font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); }
+}
+
+/* header and footer: a thin shadow lifts the bar off the canvas */
+.app-header { box-shadow: var(--shadow-sm); position: relative; z-index: 20; }
+@media (prefers-reduced-motion: reduce) { .btn, .card-link { transition: none; } .card-link:hover { transform: none; } }

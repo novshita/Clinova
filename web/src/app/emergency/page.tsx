@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { btn, btnPrimary } from "@/components/queue-ui";
 import { CLINIC, NATIONAL_EMERGENCY, tel } from "@/lib/clinic";
 
@@ -16,8 +16,7 @@ const SIGNS = [
 export default function Emergency() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageTitle>Emergency help</PageTitle>
-      <h1 className="text-4xl">Emergency help</h1>
+      <PageHeader title="Emergency help" />
 
       <section aria-labelledby="life" className="space-y-4 rounded-xl border-2 border-red-300 bg-red-50 p-6">
         <h2 id="life" className="text-2xl text-red-900"><span aria-hidden>⚠ </span>Life-threatening? Call {NATIONAL_EMERGENCY} now</h2>
@@ -29,8 +28,8 @@ export default function Emergency() {
         </a>
       </section>
 
-      <section aria-labelledby="clinic" className="space-y-3 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 id="clinic" className="text-2xl">Call the clinic</h2>
+      <section aria-labelledby="clinic" className="space-y-3 card">
+        <h2 id="clinic">Call the clinic</h2>
         <p className="text-slate-600">{CLINIC.name} · {CLINIC.address}</p>
         <p className="text-slate-600">Open {CLINIC.hours}. Emergency patients are always seen first.</p>
         <a href={tel(CLINIC.phone)} className={`${btnPrimary} !min-h-14 w-full text-lg sm:w-auto`}>
@@ -38,8 +37,8 @@ export default function Emergency() {
         </a>
       </section>
 
-      <section aria-labelledby="urgent" className="space-y-3 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 id="urgent" className="text-2xl">Not an emergency, but you need to be seen soon?</h2>
+      <section aria-labelledby="urgent" className="space-y-3 card">
+        <h2 id="urgent">Not an emergency, but you need to be seen soon?</h2>
         <p className="text-slate-600">Book the earliest open slot, or join the waitlist if the day is full.</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/book" className={btnPrimary}>Book an appointment</Link>

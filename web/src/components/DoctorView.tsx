@@ -69,7 +69,7 @@ export default function DoctorView({ id }: { id: string }) {
           <div className="flex items-center gap-4">
             <span aria-hidden className="grid size-[4.5rem] flex-none place-items-center rounded-full bg-accent-tint font-display text-2xl font-extrabold text-accent">{initials}</span>
             <div>
-              <h1 className="text-4xl">{doctor.name}</h1>
+              <h1>{doctor.name}</h1>
               <p className="text-lg text-slate-600">{doctor.specialty} · {doctor.languages.join(", ")}</p>
             </div>
           </div>
@@ -101,9 +101,9 @@ export default function DoctorView({ id }: { id: string }) {
             </p>
           )}
 
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+          <div className="space-y-4 card">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-2xl">{new Date(`${date}T00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</h2>
+              <h2>{new Date(`${date}T00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</h2>
               <span className="text-slate-600">{openCount} open</span>
             </div>
             {slots.length === 0 ? (

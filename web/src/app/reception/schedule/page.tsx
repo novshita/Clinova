@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { useState } from "react";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { patientName } from "@/lib/profile";
@@ -23,8 +23,7 @@ export default function Schedule() {
 
   return (
     <div className="space-y-8">
-      <PageTitle>Appointments and waitlist</PageTitle>
-      <h1 className="text-4xl">Appointments and waitlist</h1>
+      <PageHeader title="Appointments and waitlist" />
       {alert}
 
       <section className="rounded-xl border border-dashed border-slate-400 bg-white p-4 space-y-2">
@@ -48,7 +47,7 @@ export default function Schedule() {
           </label>
         </div>
         {upcoming.length === 0 && <p className="text-sm text-slate-600">No upcoming appointments.</p>}
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-100 card !p-0">
           {shown.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
               <span><strong>{a.slotStart.replace("T", " ")}</strong> · {doc(a.doctorId)} · {a.patientName ?? (a.patientId === "patient-demo" ? patientName(data) : "Patient")}</span>
@@ -62,7 +61,7 @@ export default function Schedule() {
       <section className="space-y-3">
         <h2 className="font-semibold">Waitlist ({entries.filter((e) => e.status === "WAITING" || e.status === "OFFERED").length} active)</h2>
         {entries.length === 0 && <p className="text-sm text-slate-600">Nobody is waiting.</p>}
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-100 card !p-0">
           {entries.map((e) => {
             const offer = data.offers.find((o) => o.entryId === e.id && o.status === "OFFERED" && o.expiresAt > now);
             return (

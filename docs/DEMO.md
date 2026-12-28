@@ -3,7 +3,7 @@
 A 6 to 8 minute walkthrough that touches every role. Everything runs in one browser. Each role signs in separately, and the login is kept per tab, so open one tab per role and watch them stay in sync.
 
 ## Before you start
-1. Run the app: `cd web && npm run dev`, then open http://localhost:3000. You land on the log-in page.
+1. Run the app: `cd web && npm run dev`, then open http://localhost:3000. Signed out, you see the public landing page; press **Try the live demo** (or Menu, then Log in) to reach the log-in page.
 2. Log in as the patient: **Patient → Continue as the demo patient**. The Google button is simulated: any email works. Then press **Load demo data** in the footer. This gives a clinic mid-morning: three days of history, a live queue, a doctor on break, a doctor off, bills waiting, upcoming bookings, and one fully booked day for the waitlist.
 3. Staff tabs: **Clinic staff** on the log-in page. Reception is `frontdesk@clinova.example`, and each doctor has their own account (`asha.rao@`, `imran.qureshi@`, `meera.nair@`, `rohan.mehta@`, `kavya.iyer@`, `sameer.joshi@clinova.example`). The password for all is `Clinova@2026`, and the form lists them. Staff accounts come from the clinic's management; patients use Google.
 4. Optional: open **TV display** (header link, staff only) in a second window and keep it visible.

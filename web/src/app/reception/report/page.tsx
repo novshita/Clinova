@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { dailyReport, rupees } from "@/lib/billing";
 import { localDate } from "@/lib/slots";
 import { useStore } from "@/lib/store";
@@ -12,17 +12,16 @@ export default function Report() {
   const tone = { Collected: "bg-emerald-100 text-emerald-900", Outstanding: "bg-amber-100 text-amber-900" } as Record<string, string>;
   const mark = { Collected: "before:content-['✔_']", Outstanding: "before:content-['ⓘ_']" } as Record<string, string>;
   const tile = (label: string, value: string | number, note?: string) => (
-    <div className={`rounded-xl p-4 ${tone[label] ?? "bg-slate-50 text-slate-900"}`}>
+    <div className={`tile ${tone[label] ?? ""}`}>
       <p className={`font-semibold ${mark[label] ?? ""}`}>{label}</p>
-      <p className="font-display text-4xl font-extrabold tabular-nums">{value}</p>
+      <p className="tile-value tabular-nums">{value}</p>
       {note && <p className="text-sm">{note}</p>}
     </div>
   );
   return (
     <div className="space-y-6">
-      <PageTitle>Daily report</PageTitle>
-      <h1>Daily report · {date}</h1>
-      <div className="grid gap-4 card sm:grid-cols-2 lg:grid-cols-4">
+      <PageHeader title="Daily report" lead={`Totals for ${date}.`} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tile("Patients seen", r.seen, `${r.noShows} no-show${r.noShows === 1 ? "" : "s"} · ${r.stillWaiting} still in queue`)}
         {tile("Invoiced", rupees(r.invoiced))}
         {tile("Collected", rupees(r.collected), r.byMethod.map((m) => `${m.method.toLowerCase()} ${rupees(m.amount)}`).join(" · "))}

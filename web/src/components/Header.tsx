@@ -17,11 +17,12 @@ const linkCls = "inline-flex whitespace-nowrap min-h-11 items-center rounded-xl 
 
 export default function Header() {
   const role = useStore((s) => s.role);
+  const signedIn = useStore((s) => s.signedIn);
   const unread = useStore((s) => (s.data ? unreadFor(s.data, patientId).length : 0));
   const menu = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
   useEffect(() => { document.documentElement.dataset.role = role; }, [role]);
-  if (path === "/display" || path === "/login") return null; // the TV screen is full-screen
+  if (path === "/display" || path === "/login" || (path === "/" && !signedIn)) return null; // the TV screen is full-screen
 
   const badge = (n: number) => <span className="ml-2 rounded-full bg-red-900 px-2 py-0.5 text-xs font-bold text-white">{n}<span className="sr-only"> unread</span></span>;
   const links = NAV[role].map(([href, label]) => {

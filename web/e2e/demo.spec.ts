@@ -20,5 +20,5 @@ test("demo data fills every screen, and reset clears it", async ({ page }) => {
   await page.getByRole("button", { name: "Reset all data" }).click();
   await page.waitForFunction(() => !localStorage.getItem("clinova:data:v1")?.includes("Vikram Shah"));
   await page.goto("/visits");
-  await expect(page.getByText("No visits yet.")).toBeVisible();
+  await expect(page.getByText("No visits yet", { exact: true })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { useState } from "react";
 import { InvoiceStatus, InvoiceTable } from "@/components/InvoiceCard";
@@ -18,16 +18,14 @@ export default function MyVisits() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <PageTitle>My visits</PageTitle>
-      <div className="flex items-center justify-between gap-3">
-        <h1>My visits</h1>
+      <PageHeader title="My visits" lead="Prescriptions, bills and history." actions={
         <div role="group" aria-label="Prescription language" className="flex gap-1">
           {([["en", "English"], ["hi", "हिंदी"]] as const).map(([l, label]) => (
             <button key={l} aria-pressed={lang === l} className={`${btn} ${lang === l ? "!border-accent !bg-accent text-white" : ""}`} onClick={() => setLang(l)}>{label}</button>
           ))}
         </div>
-      </div>
-      {visits.length === 0 && <p className="text-slate-600">No visits yet. After a consultation, your prescription appears here.</p>}
+      } />
+      {visits.length === 0 && <div className="empty"><p className="font-bold text-ink">No visits yet</p><p>After a consultation, your prescription and bill appear here.</p></div>}
       {visits.map((v) => {
         const doc = data.doctors.find((d) => d.id === v.doctorId);
         const rx = latestIssued(data, v.id);

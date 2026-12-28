@@ -28,3 +28,8 @@ Components sit in the CSS `components` layer, so a Tailwind utility can still ov
 - New screens start with `PageHeader`; headings take their size from the scale, so do not set text sizes on `h1` to `h3`.
 - Use `card` instead of hand-written border, radius and padding strings.
 - Add a colour or token to the guide page when you add it to the CSS.
+
+## Landing page
+The public page at `/` (shown to signed-out visitors) is a dark, editorial layout led by real screenshots of the app in `web/public/landing/`. Re-capture them after a UI change with `node scripts/capture-landing.mjs` (run from `web/`, against a production build on port 3100).
+
+To add photography, put a file in `web/public/landing/` and set `HERO_PHOTO` at the top of `web/src/components/Landing.tsx`: it fills the hero behind a dark overlay. Photos must be ones you have the right to use.

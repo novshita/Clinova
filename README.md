@@ -18,7 +18,7 @@ Clinova is currently a **frontend-only** app. There is no server or database: al
 | 4. Billing | Done | Invoice raised when a visit finishes; reception adds charges and takes cash, card or UPI (mock gateway with approve and decline); patient sees the bill; daily report |
 | 5. Waitlist and notifications | Done | Waitlist for full days; a cancelled slot is offered to the first person waiting for 10 minutes, then the next; in-app inbox and toasts for confirmations, reminders (a day and an hour ahead), offers and wait-time changes over 15 minutes; reception appointments and waitlist manager |
 | 6. Polish | Done | Phone layouts, WCAG 2.2 AA checks on every screen, demo data, written demo script and a script that records the demo video |
-| Accounts and screens | Done | Role set by login (patient by simulated Google sign-in, reception and doctors by management email); patient Home dashboard; profiles with age, blood group and allergies that doctors and reception see; settings (text size, reduce motion, alerts); emergency help page |
+| Accounts and screens | Done | Public landing page for signed-out visitors; role set by login (patient by simulated Google sign-in, reception and doctors by management email); patient Home dashboard; profiles with age, blood group and allergies that doctors and reception see; settings (text size, reduce motion, alerts); emergency help page |
 | AI helpers | Deferred | Needs a backend |
 
 ## Tech stack
@@ -88,7 +88,7 @@ The booking, queue and prescription rules are pure functions over one data objec
 ## Accessibility and phones
 
 - Every screen is scanned by axe against the WCAG 2.2 A and AA rules in the browser tests, at desktop and phone width, with demo data on screen. The tests also fail if any page scrolls sideways on a phone.
-- Lighthouse, run on all 15 screens at desktop and mobile settings (30 audits), scored 100 for accessibility and 100 for best practices on every one.
+- Lighthouse, run on all 19 screens (including sign-in as each role) at desktop and mobile settings (38 audits), scored 100 for accessibility, best practices and SEO on every one. Performance was 98 to 100 on desktop and 76 to 100 on mobile (simulated throttling, so it varies run to run).
 - Statuses never rely on colour alone (icon plus text), every screen has its own tab title, there is a skip link and a visible focus ring, and on a phone the navigation folds into a menu.
 - Not covered by automation: a real screen-reader pass and a physical phone. Those still need a human.
 

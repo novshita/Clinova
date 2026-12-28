@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { btn } from "@/components/queue-ui";
-import { actions } from "@/lib/store";
+import { actions, useStore } from "@/lib/store";
 
 export default function Footer() {
   const path = usePathname();
-  if (path === "/display" || path === "/login") return null;
+  const signedIn = useStore((s) => s.signedIn);
+  if (path === "/display" || path === "/login" || (path === "/" && !signedIn)) return null;
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-[15px] text-slate-600">

@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { btn, btnPrimary, mmss, StatusBadge, TokenLine, useRun } from "@/components/queue-ui";
@@ -24,14 +24,7 @@ export default function DoctorScreen() {
 
   return (
     <div className="space-y-6">
-      <PageTitle>My queue</PageTitle>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1>My queue</h1>
-          <p className="text-lg text-slate-600">{doc.name} · {doc.specialty}</p>
-        </div>
-        <StatusBadge status={doc.status} big />
-      </div>
+      <PageHeader title="My queue" lead={`${doc.name} · ${doc.specialty}`} actions={<StatusBadge status={doc.status} big />} />
 
       <div role="group" aria-label="Set my status" className="flex flex-wrap gap-2 card !p-3">
         <span className="self-center text-sm text-slate-600 mr-2">My status</span>

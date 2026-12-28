@@ -1,5 +1,5 @@
 "use client";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { btn } from "@/components/queue-ui";
 import { actions, patientId, useStore } from "@/lib/store";
@@ -11,12 +11,7 @@ export default function Notifications() {
   const unread = mine.filter((n) => !n.read).length;
   return (
     <div className="space-y-6 max-w-2xl">
-      <PageTitle>Notifications</PageTitle>
-      <div className="flex items-center justify-between gap-3">
-        <h1>Notifications</h1>
-        <button className={btn} disabled={!unread} onClick={() => actions.markAllRead()}>Mark all read</button>
-      </div>
-      <p className="text-sm text-slate-600">In-app only. SMS and WhatsApp would need a backend.</p>
+      <PageHeader title="Notifications" lead="In-app only. SMS and WhatsApp would need a backend." actions={<button className={btn} disabled={!unread} onClick={() => actions.markAllRead()}>Mark all read</button>} />
       {mine.length === 0 && <p className="text-slate-600">Nothing yet. Bookings, reminders, waitlist offers and wait-time changes show up here.</p>}
       <ul className="space-y-2">
         {mine.map((n) => (

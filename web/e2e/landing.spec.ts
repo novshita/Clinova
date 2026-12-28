@@ -1,0 +1,48 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test"; // plain test: no sign-in, so "/" is the public landing page
+
+const scan = async (page: import("@playwright/test").Page) =>
+  (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+
+for (const [device, size] of [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]] as const) {
+  test(`signed-out visitors see the landing page, accessible on ${device}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Clinic care that runs on time." })).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(page.getByRole("link", { name: "How it works", exact: true })).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("link", { name: "How it works", exact: true })).toBeHidden();
+  });
+}
+
+test("the tabs switch screens and the steps open one at a time", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Reception" }).click();
+  await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Reception" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Doctor" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: /Check in/ }).click();
+  await expect(page.getByRole("button", { name: /Check in/ })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: /Book/ })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the call-to-action goes to log in, and other pages still need a login", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Try the live demo" }).first().click();
+  await expect(page).toHaveURL(/\/login/);
+  await page.goto("/visits");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("a signed-in patient gets the dashboard at the same address", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Continue as the demo patient" }).click();
+  await expect(page.getByRole("heading", { name: /^Hello,/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Clinic care that runs on time." })).toHaveCount(0);
+});

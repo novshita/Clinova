@@ -6,13 +6,15 @@ import { unreadFor } from "@/lib/notifications";
 import { ageFrom, getProfile } from "@/lib/profile";
 import { estimateFor, tokenLabel } from "@/lib/queue";
 import { localDate } from "@/lib/slots";
+import Landing from "@/components/Landing";
 import { patientId, useStore } from "@/lib/store";
 
 const card = "card space-y-3";
 
 export default function Home() {
-  const { data, now } = useStore();
+  const { data, now, signedIn } = useStore();
   if (!data) return <p className="text-slate-600">Loading…</p>;
+  if (!signedIn) return <Landing />; // the public front door; signed-in patients get their dashboard
   const me = getProfile(data, "patient", "");
   const today = localDate(now);
   const doc = (id: string) => data.doctors.find((d) => d.id === id);

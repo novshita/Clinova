@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import PageTitle from "@/components/PageTitle";
+import PageHeader from "@/components/PageHeader";
 import { btn } from "@/components/queue-ui";
 import { setSetting, useSettings, type Settings } from "@/lib/settings";
 import { actions, useStore } from "@/lib/store";
@@ -44,12 +44,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageTitle>Settings</PageTitle>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1>Settings</h1>
-        <p role="status" className="font-semibold text-emerald-900">{done && `✔ ${done}. Changes apply straight away.`}</p>
-      </div>
-      <p className="text-slate-600">These are stored in this browser only and apply to every role.</p>
+      <PageHeader title="Settings" lead="These are stored in this browser only and apply to every role." actions={<p role="status" className="font-semibold text-emerald-900">{done && `✔ ${done}. Changes apply straight away.`}</p>} />
 
       <section className={card} aria-labelledby="appearance">
         <h2 id="appearance">Appearance</h2>

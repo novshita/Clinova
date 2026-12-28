@@ -68,10 +68,10 @@ export default function Login() {
         {/* hero */}
         <section className="flex flex-1 flex-col justify-between gap-10 px-2 py-4 sm:px-6 lg:px-14 lg:py-10">
           <div className="rise flex items-center justify-between gap-4" style={rise(0)}>
-            <span className="flex items-center gap-3 font-display text-3xl font-extrabold">
+            <Link href="/" aria-label="Clinova home" className="flex min-h-11 items-center gap-3 font-display text-3xl font-extrabold">
               <svg width="44" height="44" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f6b93b" /><path d="M16 8v16M8 16h16" stroke="#14262b" strokeWidth="4" strokeLinecap="round" /></svg>
               Clinova
-            </span>
+            </Link>
             <Link href="/emergency" className="inline-flex min-h-11 items-center font-semibold text-[#fbae05]">Emergency? Call for help</Link>
           </div>
 

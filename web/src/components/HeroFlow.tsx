@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "@/lib/motion";
 
 /* The landing hero: four glass cards floating in perspective, one per step of a visit (book, token, consult,
    prescription). Every few seconds the front card slides away and the next one rises forward. CSS only, no images. */
@@ -48,8 +49,7 @@ function Body({ i }: { i: number }) {
 
 export default function HeroFlow() {
   const [step, setStep] = useState(0);
-  // read once on the client; the page is client-rendered so there is no server markup to match
-  const [reduce] = useState(() => typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"));
+  const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce) return;
     const id = setInterval(() => setStep((s) => (s + 1) % 4), 3000);

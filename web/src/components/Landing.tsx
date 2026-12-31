@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import HeroFlow from "@/components/HeroFlow";
 import StepTutorial from "@/components/StepTutorial";
 import { DoctorScene, PatientScene, ReceptionScene, useFrame } from "@/components/RoleScenes";
+import { useReducedMotion } from "@/lib/motion";
+import { HOME } from "@/lib/roles";
+import { useStore } from "@/lib/store";
 
 /* The signed-out front door: a dark, editorial page led by real screenshots of the product.
    Photos: drop a file in public/landing/ and set its path below. Empty means the product visuals are used. */
@@ -43,7 +46,7 @@ export function Frame({ shot, className = "", priority }: { shot: Shot; classNam
 function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [seen, setSeen] = useState(false);
-  const reduce = typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"); // /welcome is prerendered
+  const reduce = useReducedMotion();
   useEffect(() => {
     if (!el || reduce) return;
     const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { threshold: 0.12 });
@@ -61,8 +64,16 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
 export const Eyebrow = ({ children }: { children: React.ReactNode }) => <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.14em] text-[#f6b93b]">{children}</p>;
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 12 12 2M5 2h7v7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+/** Where the visitor's sign-in button should go: the login page, or back into the app when already signed in. */
+function usePortal() {
+  const signedIn = useStore((s) => s.signedIn);
+  const role = useStore((s) => s.role);
+  return signedIn ? { href: HOME[role], label: "Back to my portal" } : { href: "/login", label: "Log in" };
+}
+
 function Nav() {
   const [open, setOpen] = useState(false);
+  const portal = usePortal();
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -78,7 +89,7 @@ function Nav() {
         </Link>
         <div className="flex items-center gap-2 md:gap-3">
           <a href="tel:112" className="hidden min-h-11 items-center px-3 text-sm font-semibold text-white underline-offset-4 hover:underline lg:inline-flex">Emergency desk: call 112</a>
-          <Link href="/login" className={`${BTN_PRIMARY} !min-h-11 !px-4`}>Log in</Link>
+          <Link href={portal.href} className={`${BTN_PRIMARY} !min-h-11 !px-4`}>{portal.label}</Link>
           <button aria-expanded={open} aria-controls="landing-menu" onClick={() => setOpen(!open)} className={`${BTN} !min-h-11 bg-white !px-4 text-[#14262b] hover:bg-[#e6eded]`}>{open ? "Close" : "Menu"}</button>
         </div>
       </header>
@@ -90,7 +101,7 @@ function Nav() {
               <a key={label} href={href} onClick={() => setOpen(false)} style={{ transitionDelay: open ? `${100 + i * 60}ms` : "0ms" }}
                 className={`inline-flex min-h-12 items-center font-display text-3xl font-extrabold text-white transition-all duration-500 hover:text-[#f6b93b] motion-reduce:transition-none ${open ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"}`}>{label}</a>
             ))}
-            <Link href="/login" className={`${BTN_PRIMARY} mt-8 !min-h-14`}>Log in</Link>
+            <Link href={portal.href} className={`${BTN_PRIMARY} mt-8 !min-h-14`}>{portal.label}</Link>
           </div>
         </nav>
       </div>
@@ -144,6 +155,7 @@ const FAQ = [
 
 export default function Landing() {
   const [step, setStep] = useState(0);
+  const portal = usePortal();
   const frame = useFrame();
   return (
     <div role="region" aria-label="Clinova" tabIndex={0} id="top" className={`fixed inset-0 z-40 overflow-auto ${BG} text-white`}>
@@ -324,7 +336,7 @@ export default function Landing() {
         <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4 text-sm ${MUTED}`}>
           <span className="font-display text-lg font-extrabold uppercase text-white">Clinova</span>
           <span>Demo with synthetic data. Not a medical device.</span>
-          <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-white underline">Log in</Link>
+          <Link href={portal.href} className="inline-flex min-h-11 items-center font-semibold text-white underline">{portal.label}</Link>
         </div>
       </footer>
     </div>

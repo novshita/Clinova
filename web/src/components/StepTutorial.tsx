@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "@/lib/motion";
 
 /* Guided walkthroughs for the "How it works" section: a mock of the real screen, a pointer that moves and
    clicks, and a caption for every move. Each step has its own short script; it auto-plays and the dots let
@@ -162,37 +163,39 @@ const SCRIPTS: Script[] = [
 ];
 
 export default function StepTutorial({ step }: { step: number }) {
-  const [reduce] = useState(() => typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"));
+  const reduce = useReducedMotion();
   const script = SCRIPTS[step];
   const n = script.frames.length;
-  const [f, setF] = useState(reduce ? n - 1 : 0);
+  const [f, setF] = useState(0);
   const [key, setKey] = useState(step); // restart the script when the step changes
-  if (key !== step) { setKey(step); setF(reduce ? n - 1 : 0); }
+  if (key !== step) { setKey(step); setF(0); }
+  const [manual, setManual] = useState(false); // once a dot is pressed, reduced motion no longer pins the last frame
   useEffect(() => {
     if (reduce) return;
     const id = setInterval(() => setF((x) => (x + 1) % n), 2600);
     return () => clearInterval(id);
   }, [reduce, n, step]);
-  const fr = script.frames[f];
+  const shown = reduce && !manual ? n - 1 : f;
+  const fr = script.frames[shown];
 
   return (
     <div className="overflow-hidden rounded-xl border border-white/15 bg-[#161616] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]">
       <div className="flex gap-1.5 border-b border-white/10 px-3.5 py-2.5" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-white/25" />)}</div>
       <div className="relative bg-[#f3f7f6]" aria-hidden="true">
-        <script.Screen f={f} />
+        <script.Screen f={shown} />
         {/* the pointer */}
         <div className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${fr.at[0]}%, 0)`, width: "100%", height: "100%", transition: reduce ? "none" : "transform .7s cubic-bezier(.2,.7,.2,1)" }}>
           <div style={{ transform: `translateY(${fr.at[1]}%)`, height: "100%", transition: reduce ? "none" : "transform .7s cubic-bezier(.2,.7,.2,1)" }}>
-            {fr.click && <span key={`${step}-${f}`} className="absolute -left-3 -top-3 size-7 rounded-full border-2 border-[#f6b93b]" style={{ animation: reduce ? "none" : "ping 1s cubic-bezier(0,0,.2,1) 1" }} />}
+            {fr.click && <span key={`${step}-${shown}`} className="absolute -left-3 -top-3 size-7 rounded-full border-2 border-[#f6b93b]" style={{ animation: reduce ? "none" : "ping 1s cubic-bezier(0,0,.2,1) 1" }} />}
             <svg width="22" height="26" viewBox="0 0 22 26" className="drop-shadow-md"><path d="M2 2 L2 20 L7 15 L10.5 23 L14 21.5 L10.5 14 L17 14 Z" fill="#14262b" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>
           </div>
         </div>
       </div>
       <div className="flex items-center gap-3 border-t border-white/10 px-4 py-3">
         <div className="flex gap-1.5" role="group" aria-label="Tutorial frames">
-          {script.frames.map((x, i) => <button key={i} aria-label={`Frame ${i + 1}: ${x.say}`} aria-current={i === f} onClick={() => setF(i)} className={`h-2.5 rounded-full transition-all ${i === f ? "w-6 bg-[#f6b93b]" : "w-2.5 bg-white/25 hover:bg-white/50"}`} />)}
+          {script.frames.map((x, i) => <button key={i} aria-label={`Frame ${i + 1}: ${x.say}`} aria-current={i === shown} onClick={() => { setManual(true); setF(i); }} className={`h-2.5 rounded-full transition-all ${i === shown ? "w-6 bg-[#f6b93b]" : "w-2.5 bg-white/25 hover:bg-white/50"}`} />)}
         </div>
-        <p className="text-sm text-white" aria-live="polite"><span className="mr-2 font-extrabold text-[#f6b93b]">{f + 1}/{n}</span>{fr.say}</p>
+        <p className="text-sm text-white" aria-live="polite"><span className="mr-2 font-extrabold text-[#f6b93b]">{shown + 1}/{n}</span>{fr.say}</p>
       </div>
     </div>
   );

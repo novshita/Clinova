@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "@/lib/motion";
 
 /* Three small animated scenes for the landing page, one per role. Each plays a four-frame story on a shared
    clock and loops. CSS transitions only; under reduced motion the last frame is shown still. */
@@ -9,14 +10,14 @@ const ease = "all .7s cubic-bezier(.2,.7,.2,1)";
 
 /** Shared frame clock, 0..3. */
 export function useFrame(ms = 1600) {
-  const [reduce] = useState(() => typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"));
-  const [f, setF] = useState(reduce ? 3 : 0);
+  const reduce = useReducedMotion();
+  const [f, setF] = useState(0);
   useEffect(() => {
     if (reduce) return;
     const id = setInterval(() => setF((x) => (x + 1) % 4), ms);
     return () => clearInterval(id);
   }, [reduce, ms]);
-  return f;
+  return reduce ? 3 : f; // still: the last frame tells the whole story
 }
 
 /** Patient: the wait shrinks, then the token is called. */

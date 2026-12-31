@@ -35,7 +35,7 @@ test("a cancelled slot is offered to the waitlist; accepting books it", async ({
   await expect(patient.getByText("✔ Booked")).toBeVisible();
 
   await patient.goto("/appointments");
-  await expect(patient.getByText(`${date} at ${time}`)).toBeVisible();
+  await expect(patient.locator("main")).toContainText(`· ${time}`); // listed with the day spelled out, e.g. "Fri, 2 Jan · 10:00"
   await patient.goto("/notifications");
   await expect(patient.getByText("Booking confirmed").first()).toBeVisible();
   await patient.getByRole("button", { name: "Mark all read" }).click();

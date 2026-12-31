@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { isFullScreen, NAV } from "@/lib/nav";
 import { unreadFor } from "@/lib/notifications";
 import { patientId, useStore } from "@/lib/store";
@@ -27,19 +28,25 @@ export default function Sidebar() {
   const signedIn = useStore((s) => s.signedIn);
   const unread = useStore((s) => (s.data ? unreadFor(s.data, patientId).length : 0));
   const path = usePathname();
+  const [slim, setSlim] = useState(() => typeof window !== "undefined" && localStorage.getItem("clinova:sidebar") === "slim");
   if (isFullScreen(path, signedIn)) return null;
+  const toggle = () => { setSlim(!slim); localStorage.setItem("clinova:sidebar", slim ? "wide" : "slim"); };
   return (
-    <aside className="hidden w-64 shrink-0 border-r-[1.5px] border-slate-200 bg-surface lg:block">
-      <nav aria-label="Main" className="sticky top-0 p-4">
+    <aside className={`hidden shrink-0 border-r-[1.5px] border-slate-200 bg-surface transition-[width] motion-reduce:transition-none lg:block ${slim ? "w-[4.75rem]" : "w-64"}`}>
+      <nav aria-label="Main" className="sticky top-0 flex flex-col gap-1 p-3">
+        <button type="button" aria-expanded={!slim} aria-label={slim ? "Expand sidebar" : "Collapse sidebar"} onClick={toggle} className="mb-2 flex min-h-11 items-center gap-3 self-start rounded-xl px-3.5 font-semibold text-slate-600 hover:bg-slate-100">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" /><path d={slim ? "M14 10l2 2-2 2" : "M17 10l-2 2 2 2"} /></svg>
+          {!slim && <span className="text-sm">Collapse</span>}
+        </button>
         <ul className="space-y-1">
           {NAV[role].map(([href, label]) => {
             const active = path === href;
             return (
               <li key={href}>
-                <Link href={href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center rounded-xl px-3.5 font-semibold text-slate-900 hover:bg-slate-100 ${active ? "!bg-accent-tint font-bold !text-accent shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mr-3 shrink-0 opacity-80">{ICON[href]}</svg>
-                  {label}
-                  {href === "/notifications" && unread > 0 && <span className="ml-auto rounded-full bg-red-900 px-2 py-0.5 text-xs font-bold text-on-accent">{unread}<span className="sr-only"> unread</span></span>}
+                <Link href={href} aria-current={active ? "page" : undefined} title={slim ? label : undefined} className={`relative flex min-h-11 items-center rounded-xl px-3.5 font-semibold text-slate-900 hover:bg-slate-100 ${active ? "!bg-accent-tint font-bold !text-accent shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 opacity-80">{ICON[href]}</svg>
+                  <span className={slim ? "sr-only" : "ml-3"}>{label}</span>
+                  {href === "/notifications" && unread > 0 && <span className={`rounded-full bg-red-900 px-2 py-0.5 text-xs font-bold text-on-accent ${slim ? "absolute -right-1 -top-1" : "ml-auto"}`}>{unread}<span className="sr-only"> unread</span></span>}
                 </Link>
               </li>
             );

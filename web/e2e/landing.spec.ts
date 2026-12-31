@@ -49,4 +49,6 @@ test("a signed-in patient gets the dashboard at the same address, and the logo l
   await page.getByRole("link", { name: "Clinova website" }).click();
   await expect(page).toHaveURL(/\/welcome/);
   await expect(page.getByRole("heading", { name: "Clinic care that runs on time." })).toBeVisible();
+  await page.getByRole("link", { name: "Back to my portal" }).first().click(); // signed in, so the website offers the way back
+  await expect(page.getByRole("heading", { name: /^Hello,/ })).toBeVisible();
 });

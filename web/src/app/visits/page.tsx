@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { InvoiceStatus, InvoiceTable } from "@/components/InvoiceCard";
 import { useSettings } from "@/lib/settings";
+import { Hero } from "@/components/Hero";
 import { btn } from "@/components/queue-ui";
 import { invoiceForVisit } from "@/lib/billing";
 import { downloadRxPdf } from "@/lib/pdf";
@@ -17,7 +18,7 @@ export default function MyVisits() {
   const visits = data.visits.filter((v) => v.patientId === patientId).sort((a, b) => b.startedAt - a.startedAt);
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
       <PageHeader title="My visits" lead="Prescriptions, bills and history." actions={
         <div role="group" aria-label="Prescription language" className="flex gap-1">
           {([["en", "English"], ["hi", "हिंदी"]] as const).map(([l, label]) => (
@@ -25,6 +26,9 @@ export default function MyVisits() {
           ))}
         </div>
       } />
+      {visits[0] && (() => { const v = visits[0]; const d = data.doctors.find((x) => x.id === v.doctorId); const rx = latestIssued(data, v.id); return (
+        <Hero eyebrow={v.completedAt ? "Latest visit" : "In progress"} title={`${d?.name}`} sub={`${v.date}${v.symptoms ? ` · ${v.symptoms}` : ""} · ${rx ? `prescription v${rx.version} issued` : v.completedAt ? "no prescription" : "consultation in progress"}`} />
+      ); })()}
       {visits.length === 0 && <div className="empty"><p className="font-bold text-ink">No visits yet</p><p>After a consultation, your prescription and bill appear here.</p></div>}
       {visits.map((v) => {
         const doc = data.doctors.find((d) => d.id === v.doctorId);
@@ -33,7 +37,7 @@ export default function MyVisits() {
         return (
           <section key={v.id} className="card card-tight space-y-3">
             <div>
-              <h2 className="font-semibold">{doc?.name} <span className="font-normal text-slate-600">· {doc?.specialty}</span></h2>
+              <h2 className="!text-xl">{doc?.name} <span className="font-normal text-slate-600">· {doc?.specialty}</span></h2>
               <p className="text-sm text-slate-600">{v.date}{v.symptoms && ` · ${v.symptoms}`}</p>
             </div>
             {!v.completedAt && <p className="text-sm text-sky-900">● Consultation in progress.</p>}

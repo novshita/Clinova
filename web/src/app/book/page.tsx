@@ -26,7 +26,8 @@ export default function Book() {
         title="Book an appointment"
         lead={<>Pick a day, choose a doctor, then a time. Need help right now? <Link href="/emergency" className="font-bold text-red-900 underline">Emergency and clinic phone</Link></>}
       />
-      <div className="flex flex-wrap gap-3">
+      <div className="card flex flex-wrap items-end gap-3">
+        <DatePicker />
         <label className="text-sm">
           <span className="sr-only">Specialty</span>
           <select className={select} value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
@@ -42,7 +43,6 @@ export default function Book() {
           </select>
         </label>
       </div>
-      <DatePicker />
       {rows.length === 0 && <p className="text-slate-600">No doctors match those filters.</p>}
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map(({ d, open }) => (
@@ -52,7 +52,7 @@ export default function Book() {
                 {d.name.replace("Dr. ", "").split(" ").map((w) => w[0]).join("")}
               </span>
               <div>
-                <h2 className="text-xl">{d.name}</h2>
+                <h2 className="!text-xl">{d.name}</h2>
                 <p className="text-slate-600">{d.specialty}</p>
               </div>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 import PageHeader from "@/components/PageHeader";
 import { useState } from "react";
+import { Hero, heroGhost, heroSolid } from "@/components/Hero";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { addDays, localDate } from "@/lib/slots";
 import { actions, patientId, useStore } from "@/lib/store";
@@ -17,26 +18,31 @@ export default function Waitlist() {
   const doc = (id: string) => data.doctors.find((d) => d.id === id);
   const offers = data.offers.filter((o) => o.patientId === patientId && o.status === "OFFERED" && o.expiresAt > now);
   const entries = data.waitlist.filter((e) => e.patientId === patientId).sort((a, b) => b.createdAt - a.createdAt);
+  const active = entries.filter((e) => e.status === "WAITING" || e.status === "OFFERED");
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      <PageHeader title="Waitlist" />
+    <div className="space-y-6">
+      <PageHeader title="Waitlist" lead="For days with no open slots. A cancelled slot is offered to the first person waiting." />
       {alert}
 
       {offers.map((o) => (
-        <section key={o.id} className="rounded-xl border-2 border-accent bg-teal-50 p-4 space-y-3" aria-live="polite">
-          <h2 className="font-semibold">★ A slot opened up</h2>
-          <p>{doc(o.doctorId)?.name}, {o.slotStart.slice(0, 10)} at {o.slotStart.slice(11)}</p>
-          <p className="text-sm text-amber-900" role="timer">Held for you: {mmss(o.expiresAt - now)}</p>
-          <div className="flex gap-2">
-            <button className={btnPrimary} onClick={() => run(actions.acceptOffer(o.id))}>Accept and book</button>
-            <button className={btn} onClick={() => run(actions.declineOffer(o.id))}>No thanks</button>
+        <section key={o.id} className="rounded-xl bg-accent p-6 text-on-accent shadow-[var(--shadow-md)] sm:p-8" aria-live="polite">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] opacity-80">Offer · held for you</p>
+          <h2 className="mt-3 !text-[clamp(2rem,4.5vw,3.25rem)] !leading-[1.05]">★ A slot opened up</h2>
+          <p className="mt-3 text-lg opacity-90">{doc(o.doctorId)?.name}, {o.slotStart.slice(0, 10)} at {o.slotStart.slice(11)}</p>
+          <p className="mt-1 font-bold" role="timer">Held for you: {mmss(o.expiresAt - now)}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button className={heroSolid} onClick={() => run(actions.acceptOffer(o.id))}>Accept and book</button>
+            <button className={heroGhost} onClick={() => run(actions.declineOffer(o.id))}>No thanks</button>
           </div>
         </section>
       ))}
+      {offers.length === 0 && (
+        <Hero eyebrow="Waitlist" title={active.length ? `Waiting on ${active.length} ${active.length === 1 ? "list" : "lists"}.` : "Not on any waitlist."} sub={active.length ? "You get 10 minutes to take a slot when one is offered. Keep notifications on." : "Join one below when a doctor's day is fully booked."} />
+      )}
 
       <section className="card card-tight space-y-3">
-        <h2 className="font-semibold">Join a waitlist</h2>
+        <h2 className="!text-xl">Join a waitlist</h2>
         <p className="text-sm text-slate-600">Only for days with no open slots. If one is cancelled, the first person waiting gets 10 minutes to take it.</p>
         <form className="flex flex-wrap items-end gap-3 text-sm" onSubmit={(e) => { e.preventDefault(); run(actions.joinWaitlist(f.doctorId, f.from, f.to)); }}>
           <label>Doctor
@@ -51,7 +57,7 @@ export default function Waitlist() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">My waitlist entries</h2>
+        <h2 className="!text-xl">My waitlist entries</h2>
         {entries.length === 0 && <p className="text-sm text-slate-600">None yet.</p>}
         <ul className="space-y-2">
           {entries.map((e) => (

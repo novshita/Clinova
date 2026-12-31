@@ -1,10 +1,10 @@
 "use client";
+import { heroGhost, heroSolid } from "@/components/Hero";
 import PageTitle from "@/components/PageTitle";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import DatePicker from "@/components/DatePicker";
 import Link from "next/link";
-import { btn, btnPrimary } from "@/components/queue-ui";
 import { getSlots, LOCK_MS } from "@/lib/booking";
 import { getProfile } from "@/lib/profile";
 import { actions, patientId, useStore } from "@/lib/store";
@@ -139,19 +139,19 @@ export default function DoctorView({ id }: { id: string }) {
 
         {mine && (
           <aside aria-label="Your hold" className="min-w-0 flex-[1_1_21rem]">
-            <form onSubmit={confirm} className="space-y-5 rounded-xl border-2 border-accent bg-surface p-6">
+            <form onSubmit={confirm} className="space-y-5 rounded-xl bg-accent p-6 text-on-accent shadow-[var(--shadow-md)]">
               <div role="timer" className="flex items-center gap-4">
                 <div className="relative size-24 flex-none">
                   <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
-                    <circle cx="48" cy="48" r="42" fill="none" stroke="var(--accent-tint)" strokeWidth="9" />
-                    <circle cx="48" cy="48" r="42" fill="none" stroke="var(--accent)" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - left / LOCK_MS)} transform="rotate(-90 48 48)" />
+                    <circle cx="48" cy="48" r="42" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="9" />
+                    <circle cx="48" cy="48" r="42" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - left / LOCK_MS)} transform="rotate(-90 48 48)" />
                   </svg>
                   <span className="absolute inset-0 grid place-items-center font-display text-2xl font-extrabold tabular-nums">{mmss(left)}</span>
                 </div>
                 <div>
-                  <span className="chip chip-consult"><span aria-hidden>🔒</span>Held for you</span>
-                  <h2 className="mt-2 text-2xl">{new Date(mine.slotStart).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}, {mine.slotStart.slice(11)}</h2>
-                  <p className="text-slate-600">{doctor.name}</p>
+                  <p className="text-xs font-extrabold uppercase tracking-[0.14em] opacity-80">🔒 Held for you</p>
+                  <h2 className="mt-1 !text-3xl !leading-tight">{new Date(mine.slotStart).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}, {mine.slotStart.slice(11)}</h2>
+                  <p className="opacity-90">{doctor.name}</p>
                 </div>
               </div>
               <label className="block font-bold">Reason for visit / symptoms
@@ -164,10 +164,10 @@ export default function DoctorView({ id }: { id: string }) {
                 <input className="mt-1.5 w-full font-normal" value={form.medicines} onChange={(e) => setForm({ ...form, medicines: e.target.value })} />
               </label>
               <div className="flex flex-col gap-2.5">
-                <button className={`${btnPrimary} w-full`}>Confirm booking</button>
-                <button type="button" className={`${btn} w-full !border-slate-400 !text-slate-900`} onClick={() => actions.releaseLock(mine.id)}>Release this slot</button>
+                <button className={`${heroSolid} w-full`}>Confirm booking</button>
+                <button type="button" className={`${heroGhost} w-full`} onClick={() => actions.releaseLock(mine.id)}>Release this slot</button>
               </div>
-              <p className="text-sm text-slate-600">You get a confirmation in Notifications. The hold ends when the timer reaches zero.</p>
+              <p className="text-sm opacity-80">You get a confirmation in Notifications. The hold ends when the timer reaches zero.</p>
             </form>
           </aside>
         )}

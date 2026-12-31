@@ -2,8 +2,9 @@
 import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { btn, btnPrimary, mmss, StatusBadge, TokenLine, useRun } from "@/components/queue-ui";
-import { CALL_TIMEOUT_MS, queueFor, skippedFor } from "@/lib/queue";
+import { Hero, heroGhost, heroSolid } from "@/components/Hero";
+import { btn, btnPrimary, mmss, TokenLine, useRun } from "@/components/queue-ui";
+import { CALL_TIMEOUT_MS, queueFor, skippedFor, tokenLabel } from "@/lib/queue";
 import { localDate } from "@/lib/slots";
 import { actions, useStore } from "@/lib/store";
 import type { DoctorStatus } from "@/lib/types";
@@ -24,62 +25,49 @@ export default function DoctorScreen() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My queue" lead={`${doc.name} · ${doc.specialty}`} actions={<StatusBadge status={doc.status} big />} />
-
-      <div role="group" aria-label="Set my status" className="flex flex-wrap gap-2 card !p-3">
-        <span className="self-center text-sm text-slate-600 mr-2">My status</span>
-        {SETTABLE.map(([s, label]) => (
-          <button key={s} aria-pressed={doc.status === s} className={doc.status === s ? btnPrimary : btn} onClick={() => run(actions.setStatus(doc.id, s))}>{label}</button>
-        ))}
-      </div>
+      <PageHeader title="My queue" lead={`${doc.name} · ${doc.specialty}`} />
       {alert}
 
-      <section className="card card-tight space-y-3" aria-live="polite">
+      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        {/* the one patient that matters right now */}
         {!room && (
-          <>
-            <p className="text-slate-600">{waiting.length ? `${waiting.length} waiting.` : "Nobody is waiting."}</p>
-            <button className={btnPrimary} disabled={!waiting.length} onClick={() => run(actions.callNext(doc.id))}>Call next patient</button>
-          </>
+          <Hero live eyebrow="Ready" title={waiting.length ? `${waiting.length} waiting.` : "Nobody is waiting."} sub={waiting.length ? `Next up: ${waiting[0].patientName}${waiting[0].reason ? ` · ${waiting[0].reason}` : ""}` : "New arrivals appear here the moment reception issues a token."}
+            actions={<button className={heroSolid} disabled={!waiting.length} onClick={() => run(actions.callNext(doc.id))}>Call next patient</button>} />
         )}
         {room?.status === "CALLED" && (
-          <>
-            <h2 className="font-semibold">Called</h2>
-            <TokenLine t={room} />
-            <p className="text-sm text-amber-800">Skipped automatically in {mmss(CALL_TIMEOUT_MS - (now - (room.calledAt ?? now)))} if they do not arrive.</p>
-            <div className="flex gap-2">
-              <button
-                className={btnPrimary}
-                onClick={async () => {
-                  const r = await run(actions.start(room.id));
-                  if (r.ok) router.push(`/doctor/visit/${r.visit.id}`);
-                }}
-              >
-                Start consultation
-              </button>
-              <button className={btn} onClick={() => run(actions.skip(room.id))}>Skip (no-show)</button>
-            </div>
-          </>
+          <Hero live big eyebrow={`Called · ${room.patientName}`} title={tokenLabel(room)}
+            sub={<>{room.reason || "No reason given"}{room.allergies && <> · <strong>⚠ Allergy: {room.allergies}</strong></>}<br />Skipped automatically in {mmss(CALL_TIMEOUT_MS - (now - (room.calledAt ?? now)))} if they do not arrive.</>}
+            actions={<>
+              <button className={heroSolid} onClick={async () => { const r = await run(actions.start(room.id)); if (r.ok) router.push(`/doctor/visit/${r.visit.id}`); }}>Start consultation</button>
+              <button className={heroGhost} onClick={() => run(actions.skip(room.id))}>Skip (no-show)</button>
+            </>} />
         )}
         {room?.status === "IN_CONSULTATION" && (
-          <>
-            <h2 className="font-semibold">In consultation · {mmss(now - (room.startedAt ?? now))}</h2>
-            <TokenLine t={room} />
-            {(() => {
-              const visit = data.visits.find((v) => v.tokenId === room.id);
-              return visit && <Link href={`/doctor/visit/${visit.id}`} className={`${btnPrimary} inline-block`}>Open consultation</Link>;
-            })()}
-          </>
+          <Hero live big eyebrow={`In consultation · ${mmss(now - (room.startedAt ?? now))}`} title={tokenLabel(room)} sub={<>{room.patientName}{room.reason && <> · {room.reason}</>}</>}
+            actions={(() => { const visit = data.visits.find((v) => v.tokenId === room.id); return visit && <Link href={`/doctor/visit/${visit.id}`} className={heroSolid}>Open consultation</Link>; })()} />
         )}
-      </section>
 
-      <section className="card card-tight space-y-2">
-        <h2 className="font-semibold">Waiting ({waiting.length})</h2>
+        <div className="grid content-start gap-3">
+          <div role="group" aria-label="Set my status" className="card card-tight space-y-2">
+            <p className="section-label">My status</p>
+            <div className="flex flex-wrap gap-2">
+              {SETTABLE.map(([s, label]) => (
+                <button key={s} aria-pressed={doc.status === s} className={doc.status === s ? btnPrimary : btn} onClick={() => run(actions.setStatus(doc.id, s))}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="card card-tight"><span className="section-label block">Today</span><span className="mt-1 block font-bold">{waiting.length} waiting · {skipped.length} skipped</span></div>
+        </div>
+      </div>
+
+      <section className="card space-y-3">
+        <h2 className="!text-xl">Waiting ({waiting.length})</h2>
         <ol className="space-y-2">
           {waiting.map((t, i) => (
             <li key={t.id} className="flex gap-3"><span className="text-slate-600 w-5 text-sm">{i + 1}.</span><TokenLine t={t} /></li>
           ))}
         </ol>
-        {skipped.length > 0 && <h3 className="pt-2 text-sm font-semibold">Recall list</h3>}
+        {skipped.length > 0 && <h3 className="pt-2 text-base">Recall list</h3>}
         {skipped.map((t) => (
           <TokenLine key={t.id} t={t} extra={t.recalls < 1 ? <button className={btn} onClick={() => run(actions.recall(t.id))}>Recall</button> : undefined} />
         ))}

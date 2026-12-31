@@ -1,4 +1,5 @@
 "use client";
+import { Hero } from "@/components/Hero";
 import PageHeader from "@/components/PageHeader";
 import { useState } from "react";
 import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
@@ -23,11 +24,12 @@ export default function Schedule() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Appointments and waitlist" />
+      <PageHeader title="Appointments and waitlist" lead="Upcoming bookings for every doctor, and who is waiting for a cancelled slot." />
       {alert}
+      <Hero eyebrow="Coming up" title={`${upcoming.length} upcoming · ${entries.filter((e) => e.status === "WAITING" || e.status === "OFFERED").length} waiting.`} sub="Cancel a booking here and the first person on that day's waitlist is offered it." />
 
       <section className="rounded-xl border border-dashed border-slate-400 bg-surface p-4 space-y-2">
-        <h2 className="font-semibold">Demo helper</h2>
+        <h2 className="!text-xl">Demo helper</h2>
         <p className="text-sm text-slate-600">Books every open slot of Dr. Asha Rao&apos;s next working day for made-up patients. Then, as the patient, join that day&apos;s waitlist, and cancel one of these appointments here to send the offer.</p>
         <div className="flex items-center gap-3">
           <button className={btn} onClick={async () => { const r = await run(actions.fillNextDay("d1")); if (r.ok) setFilled(r.date); }}>Fully book Dr. Asha Rao&apos;s next working day</button>
@@ -37,7 +39,7 @@ export default function Schedule() {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold">Upcoming appointments ({upcoming.length})</h2>
+          <h2 className="!text-xl">Upcoming appointments ({upcoming.length})</h2>
           <label className="text-sm">
             <span className="sr-only">Filter by doctor</span>
             <select className={input} value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
@@ -59,7 +61,7 @@ export default function Schedule() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-semibold">Waitlist ({entries.filter((e) => e.status === "WAITING" || e.status === "OFFERED").length} active)</h2>
+        <h2 className="!text-xl">Waitlist ({entries.filter((e) => e.status === "WAITING" || e.status === "OFFERED").length} active)</h2>
         {entries.length === 0 && <p className="text-sm text-slate-600">Nobody is waiting.</p>}
         <ul className="divide-y divide-slate-100 card !p-0">
           {entries.map((e) => {

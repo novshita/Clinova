@@ -2,7 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import PageTitle from "@/components/PageTitle";
-import { btn, btnPrimary, useRun } from "@/components/queue-ui";
+import { heroGhost } from "@/components/Hero";
+import { btnPrimary, useRun } from "@/components/queue-ui";
 import { getProfile, profileId } from "@/lib/profile";
 import { rupees } from "@/lib/billing";
 import { actions, useStore, type Role } from "@/lib/store";
@@ -42,20 +43,17 @@ function ProfileForm({ role, doctorId }: { role: Role; doctorId: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <PageTitle>My profile</PageTitle>
-      <div className="flex flex-wrap items-center gap-4">
-        <span aria-hidden className="grid size-20 flex-none place-items-center rounded-full bg-accent-tint font-display text-3xl font-extrabold text-accent">{initials}</span>
+      <section aria-label="Account" className="flex flex-wrap items-center gap-5 rounded-xl bg-accent p-6 text-on-accent shadow-[var(--shadow-md)] sm:p-8">
+        <span aria-hidden className="grid size-20 flex-none place-items-center rounded-full bg-surface font-display text-3xl font-extrabold text-accent">{initials}</span>
         <div className="min-w-0 flex-1">
-          <h1>{stored.name}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-slate-600">
-            <span className="chip chip-consult">{ROLE_LABEL[role]}</span>
-            {doc && <span>{doc.specialty}</span>}
-            <span>{stored.email || "No email on file"}</span>
-          </p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] opacity-80">{ROLE_LABEL[role]}{doc && ` · ${doc.specialty}`}</p>
+          <h1 className="!text-[clamp(2rem,4.5vw,3.25rem)] !leading-[1.05]">{stored.name}</h1>
+          <p className="mt-2 text-lg opacity-90">{stored.email || "No email on file"}</p>
         </div>
-        <button className={btn} onClick={() => { actions.signOut(); router.push("/login"); }}>Log out</button>
-      </div>
+        <button className={heroGhost} onClick={() => { actions.signOut(); router.push("/login"); }}>Log out</button>
+      </section>
 
       <form onSubmit={save} className="space-y-5">
         <section className="space-y-4 card">

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import { heroGhost, heroSolid, LinkCard, nice } from "@/components/Hero";
 import { btn, btnPrimary } from "@/components/queue-ui";
 import { unreadFor } from "@/lib/notifications";
 import { ageFrom, getProfile } from "@/lib/profile";
@@ -10,21 +11,6 @@ import Landing from "@/components/Landing";
 import { patientId, useStore } from "@/lib/store";
 
 const LIVE = { WAITING: "Waiting", CALLED: "Called, please come in", IN_CONSULTATION: "In consultation" } as const;
-const nice = (iso: string) => new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-
-/** A compact sidebar card that is one link: label, value, arrow. */
-function LinkCard({ href, label, value, note, tone }: { href: string; label: string; value: React.ReactNode; note?: string; tone?: "danger" }) {
-  return (
-    <Link href={href} className={`card card-tight card-link flex items-center gap-3 ${tone === "danger" ? "!border-red-300" : ""}`}>
-      <span className="min-w-0 flex-1">
-        <span className="section-label block">{label}</span>
-        <span className={`mt-1 block font-bold ${tone === "danger" ? "text-red-900" : ""}`}>{value}</span>
-        {note && <span className="block text-sm text-slate-600">{note}</span>}
-      </span>
-      <span aria-hidden="true" className="text-xl text-slate-400">→</span>
-    </Link>
-  );
-}
 
 export default function Home() {
   const { data, now, signedIn } = useStore();
@@ -46,8 +32,7 @@ export default function Home() {
   const first = me.name.split(" ")[0];
   const nextIsToday = next?.slotStart.startsWith(today);
   const est = live?.status === "WAITING" ? estimateFor(data, live, now) : null;
-  const ghost = `${btn} !border-current !bg-transparent !text-on-accent hover:!bg-white/10`;
-  const solid = `${btn} !border-surface !bg-surface !text-accent`;
+  const ghost = heroGhost, solid = heroSolid;
 
   return (
     <div className="space-y-6">

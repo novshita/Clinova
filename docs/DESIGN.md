@@ -28,6 +28,7 @@ Signed-in screens have a dark theme (default, matching the website) and a light 
 Components sit in the CSS `components` layer, so a Tailwind utility can still override them for one-off cases.
 
 ## Rules
+- Every signed-in screen opens with a `PageHeader`, then one `Hero` (`components/Hero.tsx`): an accent card with an eyebrow, one big fact (the live token, the next appointment, the amount to collect) and at most two actions. Secondary things go in a sidebar of `LinkCard`s or in plain cards below; one primary button per screen.
 - New screens start with `PageHeader`; headings take their size from the scale, so do not set text sizes on `h1` to `h3`.
 - Use `card` instead of hand-written border, radius and padding strings.
 - Add a colour or token to the guide page when you add it to the CSS.

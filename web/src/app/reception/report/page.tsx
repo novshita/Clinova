@@ -1,4 +1,5 @@
 "use client";
+import { Hero } from "@/components/Hero";
 import PageHeader from "@/components/PageHeader";
 import { dailyReport, rupees } from "@/lib/billing";
 import { localDate } from "@/lib/slots";
@@ -21,6 +22,7 @@ export default function Report() {
   return (
     <div className="space-y-6">
       <PageHeader title="Daily report" lead={`Totals for ${date}.`} />
+      <Hero eyebrow="Collected today" title={rupees(r.collected)} sub={`${r.seen} ${r.seen === 1 ? "patient" : "patients"} seen · ${rupees(r.outstanding)} still to collect`} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tile("Patients seen", r.seen, `${r.noShows} no-show${r.noShows === 1 ? "" : "s"} · ${r.stillWaiting} still in queue`)}
         {tile("Invoiced", rupees(r.invoiced))}

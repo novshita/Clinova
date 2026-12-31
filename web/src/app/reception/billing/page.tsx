@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import PageHeader from "@/components/PageHeader";
+import { Hero } from "@/components/Hero";
 import { InvoiceCard, InvoiceStatus } from "@/components/InvoiceCard";
 import { rupees, totalOf } from "@/lib/billing";
 import { useStore } from "@/lib/store";
@@ -19,8 +20,8 @@ export default function Billing() {
   const tabCls = (on: boolean) => `min-h-12 flex-1 rounded-lg border-2 border-accent px-3 font-bold ${on ? "bg-accent text-on-accent" : "bg-surface text-accent"}`;
   return (
     <div className="space-y-6">
-      <PageHeader title="Billing" />
-      <p className="text-slate-600">An invoice is raised automatically when a doctor finishes a visit.</p>
+      <PageHeader title="Billing" lead="An invoice is raised automatically when a doctor finishes a visit." />
+      <Hero eyebrow="To collect" title={rupees(open.reduce((n, i) => n + totalOf(i), 0))} sub={`${open.length} outstanding · ${paid.length} paid`} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.6fr)]">
         <section aria-label="Invoices" className="space-y-3">
           <div className="flex gap-2">

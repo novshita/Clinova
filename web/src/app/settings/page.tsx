@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Hero } from "@/components/Hero";
 import PageHeader from "@/components/PageHeader";
 import { btn } from "@/components/queue-ui";
 import { setSetting, useSettings, type Settings } from "@/lib/settings";
@@ -44,8 +45,10 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <PageHeader title="Settings" lead="These are stored in this browser only and apply to every role." actions={<p role="status" className="font-semibold text-emerald-900">{done && `✔ ${done}. Changes apply straight away.`}</p>} />
+
+      <Hero eyebrow="Your setup" title={`${THEMES.find(([v]) => v === s.theme)?.[1]} theme · ${SIZES.find(([v]) => v === s.textSize)?.[1].toLowerCase()} text`} sub={`${s.reduceMotion ? "Reduced motion" : "Full motion"}${role === "patient" ? ` · pop-ups ${s.popups ? "on" : "off"} · prescriptions in ${LANGS.find(([v]) => v === s.rxLang)?.[1]}` : ""}`} />
 
       <section className={card} aria-labelledby="appearance">
         <h2 id="appearance">Appearance</h2>

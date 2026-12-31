@@ -41,9 +41,12 @@ test("the call-to-action goes to log in, and other pages still need a login", as
   await expect(page).toHaveURL(/\/login/);
 });
 
-test("a signed-in patient gets the dashboard at the same address", async ({ page }) => {
+test("a signed-in patient gets the dashboard at the same address, and the logo leads back to the website", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Continue as the demo patient" }).click();
   await expect(page.getByRole("heading", { name: /^Hello,/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Clinic care that runs on time." })).toHaveCount(0);
+  await page.getByRole("link", { name: "Clinova website" }).click();
+  await expect(page).toHaveURL(/\/welcome/);
+  await expect(page.getByRole("heading", { name: "Clinic care that runs on time." })).toBeVisible();
 });

@@ -19,7 +19,7 @@ export const BTN_PRIMARY = `${BTN} bg-[#f6b93b] text-[#14262b] hover:bg-[#ffd16b
 export const BTN_GHOST = `${BTN} border-[1.5px] border-white/40 text-white hover:bg-white/10`;
 const WRAP = "mx-auto w-full max-w-7xl px-5 md:px-8";
 
-const LINKS = [["How it works", "#how"], ["FAQ", "#faq"], ["Emergency: call 112", "tel:112"]] as const;
+const LINKS = [["How it works", "#how"], ["Specialties", "#specialties"], ["FAQ", "#faq"], ["Emergency: call 112", "tel:112"]] as const;
 
 type Shot = { src: string; alt: string };
 export const SHOTS = {
@@ -43,7 +43,7 @@ export function Frame({ shot, className = "", priority }: { shot: Shot; classNam
 function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [seen, setSeen] = useState(false);
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
+  const reduce = typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"); // /welcome is prerendered
   useEffect(() => {
     if (!el || reduce) return;
     const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { threshold: 0.12 });
@@ -111,6 +111,29 @@ const STEPS = [
   { t: "Pay", d: "An invoice is raised the moment the visit ends. Reception takes cash, card or UPI, and the patient sees the bill and prescription online." },
 ] as const;
 
+
+/* Flat pictures for the specialties, drawn in code (no photo assets): two inks, the card's own colour shows through. */
+const ART = {
+  face: (
+    <g><ellipse cx="50" cy="52" rx="26" ry="30" fill="#e0a876" /><path d="M24 48c-4-28 56-28 52 0-6-12-18-14-26-14s-20 2-26 14z" fill="#14262b" /><circle cx="40" cy="54" r="2.5" fill="#14262b" /><circle cx="60" cy="54" r="2.5" fill="#14262b" /><path d="M42 68q8 6 16 0" fill="none" stroke="#14262b" strokeWidth="2.5" strokeLinecap="round" /><circle cx="62" cy="62" r="2" fill="#b97a4b" /><circle cx="36" cy="64" r="1.5" fill="#b97a4b" /><circle cx="78" cy="40" r="9" fill="none" stroke="currentColor" strokeWidth="3" /><path d="M85 47l9 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></g>
+  ),
+  stethoscope: (
+    <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><path d="M30 16v30a20 20 0 0 0 40 0V16" /><path d="M50 66v8a16 16 0 0 0 32 0V62" /><circle cx="82" cy="52" r="9" fill="#f6b93b" stroke="currentColor" /><path d="M24 14h12M64 14h12" /></g>
+  ),
+  baby: (
+    <g><circle cx="50" cy="56" r="30" fill="#f6d3b3" /><path d="M50 26c-3-8-14-8-14 0 5-1 9 1 14 5 5-4 9-6 14-5 0-8-11-8-14 0z" fill="#14262b" /><circle cx="40" cy="56" r="3" fill="#14262b" /><circle cx="60" cy="56" r="3" fill="#14262b" /><path d="M40 68q10 8 20 0" fill="none" stroke="#14262b" strokeWidth="3" strokeLinecap="round" /><circle cx="32" cy="64" r="4" fill="#e8a8a4" /><circle cx="68" cy="64" r="4" fill="#e8a8a4" /></g>
+  ),
+  heart: (
+    <g><path d="M50 86S14 64 14 38a18 18 0 0 1 36-4 18 18 0 0 1 36 4c0 26-36 48-36 48z" fill="#b3261e" /><path d="M20 50h16l5-10 8 22 6-12h20" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></g>
+  ),
+  mother: (
+    <g><circle cx="46" cy="22" r="11" fill="#e0a876" /><path d="M30 92V56c0-12 6-20 16-20 9 0 16 6 18 14 6 4 10 10 10 18 0 9-6 16-16 16H30z" fill="#f6b93b" /><path d="M46 92V70" stroke="#14262b" strokeWidth="3" strokeLinecap="round" /><circle cx="66" cy="66" r="7" fill="#fff" /></g>
+  ),
+  bone: (
+    <g><path d="M30 24a9 9 0 1 1 12 8l16 16a9 9 0 1 1 8 12 9 9 0 1 1-12-8L38 36a9 9 0 1 1-8-12z" fill="#fff" stroke="#14262b" strokeWidth="2" strokeLinejoin="round" transform="rotate(-10 50 50)" /><path d="M58 70l16 16M66 62l14 14" stroke="#f6b93b" strokeWidth="4" strokeLinecap="round" /></g>
+  ),
+};
+const SPECIALTIES = [["General Medicine", ART.stethoscope], ["Pediatrics", ART.baby], ["Dermatology", ART.face], ["Cardiology", ART.heart], ["Gynecology", ART.mother], ["Orthopedics", ART.bone]] as const;
 
 const FAQ = [
   ["Is this a real clinic system?", "No. Clinova is a working demo with synthetic data and no server. It is not a medical device and holds no real patient records."],
@@ -206,6 +229,32 @@ export default function Landing() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* specialties */}
+      <section id="specialties" className="py-20 md:py-28">
+        <div className={WRAP}>
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <Eyebrow>Specialties</Eyebrow>
+            <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">Six specialties. One queue.</h2>
+            <p className={`mt-5 text-lg ${MUTED}`}>Every doctor in the clinic, bookable from the same place.</p>
+          </Reveal>
+          <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {SPECIALTIES.map(([name, art], i) => (
+              <li key={name}>
+                <Reveal delay={i * 80} className="h-full">
+                  <Link href="/login" className={`group flex h-full flex-col rounded-xl border p-6 transition-colors ${i === 0 ? "border-[#f6b93b] bg-[#f6b93b] text-[#14262b]" : `${LINE} bg-[#1a1a1a] text-white hover:border-white/40`}`}>
+                    <h3 className="text-2xl leading-tight md:text-3xl">{name}</h3>
+                    <div className="mt-6 flex items-end justify-between gap-4">
+                      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] text-sm font-semibold ${i === 0 ? "border-[#14262b]" : "border-white/60"}`}>0{i + 1}</span>
+                      <svg viewBox="0 0 100 100" width="132" height="132" aria-hidden="true" className="shrink-0 transition-transform group-hover:scale-105">{art}</svg>
+                    </div>
+                  </Link>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

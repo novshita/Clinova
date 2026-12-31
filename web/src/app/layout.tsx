@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Figtree, Noto_Sans_Devanagari } from "next/font/go
 import AuthGuard from "@/components/AuthGuard";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import Sidebar from "@/components/Sidebar";
 import StoreInit from "@/components/StoreInit";
 import Toaster from "@/components/Toaster";
 import "./globals.css";
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <Header />
         </Suspense>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none"><Suspense fallback={null}><AuthGuard>{children}</AuthGuard></Suspense></main>
+        <div className="flex flex-1">
+          <Suspense fallback={null}><Sidebar /></Suspense>
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-8 outline-none"><Suspense fallback={null}><AuthGuard>{children}</AuthGuard></Suspense></main>
+        </div>
         <Suspense fallback={null}>
           <Footer />
         </Suspense>

@@ -3,7 +3,7 @@ export type Role = "patient" | "reception" | "doctor";
 export const HOME: Record<Role, string> = { patient: "/", reception: "/reception", doctor: "/doctor" };
 
 // Public pages need no login: the sign-in page, the waiting-room TV, the prescription check page and the style guide.
-const isPublic = (p: string) => p === "/login" || p === "/display" || p === "/design" || p.startsWith("/rx/");
+const isPublic = (p: string) => p === "/login" || p === "/welcome" || p === "/display" || p === "/design" || p.startsWith("/rx/");
 const under = (p: string, base: string) => p === base || p.startsWith(`${base}/`);
 const PATIENT = ["/", "/book", "/doctors", "/appointments", "/track", "/visits", "/waitlist", "/notifications", "/emergency"];
 

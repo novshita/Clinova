@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { btn, btnDanger, btnPrimary } from "@/components/queue-ui";
+import { btn, btnPrimary } from "@/components/queue-ui";
 import { unreadFor } from "@/lib/notifications";
 import { ageFrom, getProfile } from "@/lib/profile";
 import { estimateFor, tokenLabel } from "@/lib/queue";
@@ -9,7 +9,22 @@ import { localDate } from "@/lib/slots";
 import Landing from "@/components/Landing";
 import { patientId, useStore } from "@/lib/store";
 
-const card = "card space-y-3";
+const LIVE = { WAITING: "Waiting", CALLED: "Called, please come in", IN_CONSULTATION: "In consultation" } as const;
+const nice = (iso: string) => new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+
+/** A compact sidebar card that is one link: label, value, arrow. */
+function LinkCard({ href, label, value, note, tone }: { href: string; label: string; value: React.ReactNode; note?: string; tone?: "danger" }) {
+  return (
+    <Link href={href} className={`card card-tight card-link flex items-center gap-3 ${tone === "danger" ? "!border-red-300" : ""}`}>
+      <span className="min-w-0 flex-1">
+        <span className="section-label block">{label}</span>
+        <span className={`mt-1 block font-bold ${tone === "danger" ? "text-red-900" : ""}`}>{value}</span>
+        {note && <span className="block text-sm text-slate-600">{note}</span>}
+      </span>
+      <span aria-hidden="true" className="text-xl text-slate-400">→</span>
+    </Link>
+  );
+}
 
 export default function Home() {
   const { data, now, signedIn } = useStore();
@@ -29,77 +44,79 @@ export default function Home() {
   const details = [["Date of birth", me.dob], ["Gender", me.gender], ["Blood group", me.bloodGroup], ["Phone", me.phone], ["Allergies", me.allergies], ["Emergency contact", me.emergencyPhone]] as const;
   const missing = details.filter(([, v]) => !v).map(([k]) => k);
   const first = me.name.split(" ")[0];
+  const nextIsToday = next?.slotStart.startsWith(today);
+  const est = live?.status === "WAITING" ? estimateFor(data, live, now) : null;
+  const ghost = `${btn} !border-current !bg-transparent !text-on-accent hover:!bg-white/10`;
+  const solid = `${btn} !border-surface !bg-surface !text-accent`;
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Hello, ${first}`}
-        lead="Here is where your care stands today."
-        actions={<>
-          <Link href="/book" className={btnPrimary}>Book an appointment</Link>
-          <Link href="/emergency" className={btnDanger}>Emergency and clinic phone</Link>
-        </>}
-      />
+      <PageHeader title={`Hello, ${first}`} lead="Here is where your care stands today." />
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className={card} aria-labelledby="h-today">
-          <h2 id="h-today">Today</h2>
-          {live ? (
-            <>
-              <p className="flex flex-wrap items-center gap-3"><span className="stub-num !w-auto !px-3">{tokenLabel(live)}</span><span className="chip chip-wait">{{ WAITING: "Waiting", CALLED: "Called, please come in", IN_CONSULTATION: "In consultation" }[live.status as "WAITING"]}</span></p>
-              <p>{doc(live.doctorId)?.name}{live.status === "WAITING" && <> · about {estimateFor(data, live, now)?.low}–{estimateFor(data, live, now)?.high} min</>}</p>
-              <Link href="/track" className={btn}>Open live tracker</Link>
-            </>
-          ) : next?.slotStart.startsWith(today) ? (
-            <>
-              <p>Your appointment is at <b>{next.slotStart.slice(11)}</b> with {doc(next.doctorId)?.name}.</p>
-              <Link href="/track" className={btnPrimary}>Check in at the clinic</Link>
-            </>
-          ) : <p className="text-slate-600">No visit today.</p>}
+      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        {/* the one thing that matters right now: a live token, today's appointment, or the way to book */}
+        <section aria-labelledby="h-now" className="flex flex-col justify-between gap-6 rounded-xl bg-accent p-6 text-on-accent shadow-[var(--shadow-md)] sm:p-8">
+          <div>
+            <p id="h-now" className="text-xs font-extrabold uppercase tracking-[0.14em] opacity-80">{live ? "Right now" : nextIsToday ? "Today" : "Right now"}</p>
+            {live ? (
+              <>
+                <p className="mt-3 font-display text-[clamp(3.5rem,8vw,6rem)] font-extrabold leading-none">{tokenLabel(live)}</p>
+                <p className="mt-3 text-2xl font-bold">{LIVE[live.status as keyof typeof LIVE]}</p>
+                <p className="mt-1 text-lg opacity-90">{doc(live.doctorId)?.name}{est && <> · about {est.low}–{est.high} min</>}</p>
+              </>
+            ) : nextIsToday && next ? (
+              <>
+                <p className="mt-3 font-display text-[clamp(3rem,7vw,5rem)] font-extrabold leading-none">{next.slotStart.slice(11)}</p>
+                <p className="mt-3 text-2xl font-bold">{doc(next.doctorId)?.name}</p>
+                <p className="mt-1 text-lg opacity-90">{doc(next.doctorId)?.specialty} · check in when you arrive</p>
+              </>
+            ) : (
+              <>
+                <p className="mt-3 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-extrabold leading-[1.05]">No visit today.</p>
+                <p className="mt-3 max-w-md text-lg opacity-90">{next ? `Your next appointment is ${nice(next.slotStart.slice(0, 10))} at ${next.slotStart.slice(11)} with ${doc(next.doctorId)?.name}.` : "Nothing booked yet. Find a doctor and pick a time that suits you."}</p>
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {live ? <Link href="/track" className={solid}>Open live tracker</Link> : nextIsToday ? <Link href="/track" className={solid}>Check in at the clinic</Link> : <Link href="/book" className={solid}>Book an appointment</Link>}
+            {!live && !nextIsToday && next && <Link href="/appointments" className={ghost}>Manage appointments</Link>}
+            {(live || nextIsToday) && <Link href="/book" className={ghost}>Book another</Link>}
+          </div>
         </section>
 
-        <section className={card} aria-labelledby="h-next">
-          <h2 id="h-next">Next appointment</h2>
-          {next ? (
-            <>
-              <p className="font-bold">{doc(next.doctorId)?.name} <span className="font-normal text-slate-600">· {doc(next.doctorId)?.specialty}</span></p>
-              <p>{next.slotStart.replace("T", " at ")}</p>
-              <Link href="/appointments" className={btn}>Manage appointments</Link>
-            </>
-          ) : <p className="text-slate-600">Nothing booked. <Link href="/book" className="font-bold underline">Find a doctor</Link></p>}
-        </section>
+        <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <LinkCard href="/appointments" label="Next appointment" value={next ? `${nice(next.slotStart.slice(0, 10))} · ${next.slotStart.slice(11)}` : "Nothing booked"} note={next ? `${doc(next.doctorId)?.name} · ${doc(next.doctorId)?.specialty}` : "Find a doctor"} />
+          <LinkCard href="/notifications" label="Notifications" value={unread > 0 ? `${unread} unread` : "All caught up"} note="Confirmations, reminders and offers" />
+          <LinkCard href="/emergency" label="Need help now?" value="Emergency and clinic phone" tone="danger" />
+        </div>
+      </div>
 
-        <section className={card} aria-labelledby="h-last">
-          <h2 id="h-last">Last visit</h2>
+      <div className="grid gap-5 md:grid-cols-[1fr_1.4fr]">
+        <section className="card space-y-3" aria-labelledby="h-last">
+          <h2 id="h-last" className="!text-xl">Last visit</h2>
           {last ? (
             <>
-              <p className="font-bold">{last.date} · {doc(last.doctorId)?.name}</p>
+              <p className="font-bold">{nice(last.date)} · {doc(last.doctorId)?.name}</p>
               <p className="text-slate-600">{last.symptoms || "No reason noted"}</p>
               <Link href="/visits" className={btn}>My visits and prescriptions</Link>
             </>
-          ) : <p className="text-slate-600">No visits yet.</p>}
+          ) : <div className="empty !p-4"><p>No visits yet. Your prescriptions and bills will appear here.</p></div>}
         </section>
 
-        <section className={card} aria-labelledby="h-notes">
-          <h2 id="h-notes">Notifications</h2>
-          <p>{unread > 0 ? <><b>{unread}</b> unread</> : "You are all caught up."}</p>
-          <Link href="/notifications" className={btn}>Open notifications</Link>
+        <section className="card space-y-3" aria-labelledby="h-me">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="h-me" className="!text-xl">Your details, as your doctor sees them</h2>
+            <Link href="/profile" className={missing.length ? btnPrimary : btn}>{missing.length ? "Complete my details" : "Edit my details"}</Link>
+          </div>
+          <dl className="kv grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+            <div><dt>Age</dt><dd className={age === null ? "!font-normal text-slate-600" : ""}>{age === null ? "Not given" : `${age} years`}</dd></div>
+            {details.filter(([k]) => k !== "Date of birth").map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd className={v ? "" : "!font-normal text-slate-600"}>{v || "Not given"}</dd></div>
+            ))}
+          </dl>
+          {missing.length > 0 && <p className="text-sm text-slate-600">Add these once, and every doctor can see them before you walk in.</p>}
         </section>
       </div>
-
-      <section className={card} aria-labelledby="h-me">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="h-me">Your details, as your doctor sees them</h2>
-          <Link href="/profile" className={btn}>{missing.length ? "Complete my details" : "Edit my details"}</Link>
-        </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-          <div><dt className="text-sm text-slate-600">Age</dt><dd className="font-bold">{age === null ? "Not given" : `${age} years`}</dd></div>
-          {details.filter(([k]) => k !== "Date of birth").map(([k, v]) => (
-            <div key={k}><dt className="text-sm text-slate-600">{k}</dt><dd className="font-bold">{v || "Not given"}</dd></div>
-          ))}
-        </dl>
-        {missing.length > 0 && <p className="text-slate-600">Add your {missing.join(", ").toLowerCase()} once, and every doctor can see it before you walk in.</p>}
-      </section>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 import { create } from "zustand";
 
-export type Settings = { textSize: "normal" | "large" | "xlarge"; reduceMotion: boolean; popups: boolean; rxLang: "en" | "hi" };
-const DEFAULTS: Settings = { textSize: "normal", reduceMotion: false, popups: true, rxLang: "en" };
+export type Settings = { theme: "dark" | "light" | "system"; textSize: "normal" | "large" | "xlarge"; reduceMotion: boolean; popups: boolean; rxLang: "en" | "hi" };
+const DEFAULTS: Settings = { theme: "dark", textSize: "normal", reduceMotion: false, popups: true, rxLang: "en" };
 const KEY = "clinova:settings"; // per browser, shared by all roles and tabs
 const SIZE = { normal: "100%", large: "112.5%", xlarge: "125%" };
 
@@ -19,6 +19,8 @@ function apply(s: Settings) {
   root.style.fontSize = SIZE[s.textSize];
   if (s.reduceMotion) root.dataset.motion = "reduce";
   else delete root.dataset.motion;
+  const dark = s.theme === "dark" || (s.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  root.dataset.theme = dark ? "dark" : "light";
 }
 
 export const useSettings = create<Settings>(() => DEFAULTS);
@@ -34,7 +36,10 @@ export function initSettings() {
     apply(next);
   };
   window.addEventListener("storage", onStorage);
-  return () => window.removeEventListener("storage", onStorage);
+  const scheme = matchMedia("(prefers-color-scheme: dark)");
+  const onScheme = () => apply(useSettings.getState());
+  scheme.addEventListener("change", onScheme);
+  return () => { window.removeEventListener("storage", onStorage); scheme.removeEventListener("change", onScheme); };
 }
 
 export function setSetting<K extends keyof Settings>(k: K, v: Settings[K]) {

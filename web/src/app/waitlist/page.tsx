@@ -5,7 +5,7 @@ import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { addDays, localDate } from "@/lib/slots";
 import { actions, patientId, useStore } from "@/lib/store";
 
-const input = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm";
 const STATUS = { WAITING: "● Waiting", OFFERED: "★ Slot offered", BOOKED: "✔ Booked", REMOVED: "✖ Left" };
 
 export default function Waitlist() {

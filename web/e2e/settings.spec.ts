@@ -24,11 +24,16 @@ test("settings apply straight away and survive a reload; patient-only options st
   await page.getByLabel("Reduce motion").check();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
   await page.getByRole("radio", { name: "हिंदी" }).click();
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  const scan = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark"); // the default matches the website
+  expect(await scan()).toEqual([]);
+  await page.getByRole("radio", { name: "Light", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await scan()).toEqual([]); // both themes meet WCAG AA
 
   await page.reload();
   await expect(page.getByRole("radio", { name: "Large", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.goto("/visits");
   await expect(page.getByRole("button", { name: "हिंदी" })).toHaveAttribute("aria-pressed", "true");
 

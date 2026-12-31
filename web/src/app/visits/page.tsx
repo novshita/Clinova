@@ -21,7 +21,7 @@ export default function MyVisits() {
       <PageHeader title="My visits" lead="Prescriptions, bills and history." actions={
         <div role="group" aria-label="Prescription language" className="flex gap-1">
           {([["en", "English"], ["hi", "हिंदी"]] as const).map(([l, label]) => (
-            <button key={l} aria-pressed={lang === l} className={`${btn} ${lang === l ? "!border-accent !bg-accent text-white" : ""}`} onClick={() => setLang(l)}>{label}</button>
+            <button key={l} aria-pressed={lang === l} className={`${btn} ${lang === l ? "!border-accent !bg-accent text-on-accent" : ""}`} onClick={() => setLang(l)}>{label}</button>
           ))}
         </div>
       } />

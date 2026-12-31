@@ -15,7 +15,7 @@ export default function Notifications() {
       {mine.length === 0 && <p className="text-slate-600">Nothing yet. Bookings, reminders, waitlist offers and wait-time changes show up here.</p>}
       <ul className="space-y-2">
         {mine.map((n) => (
-          <li key={n.id} className={`rounded-xl border p-3 ${n.read ? "border-slate-200 bg-white" : "border-teal-300 bg-teal-50"}`}>
+          <li key={n.id} className={`rounded-xl border p-3 ${n.read ? "border-slate-200 bg-surface" : "border-teal-300 bg-teal-50"}`}>
             <div className="flex items-baseline justify-between gap-3">
               <p className="font-semibold text-sm">{!n.read && <span className="text-accent">● New · </span>}{n.title}</p>
               <time className="text-xs text-slate-600" dateTime={new Date(n.createdAt).toISOString()}>{new Date(n.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</time>

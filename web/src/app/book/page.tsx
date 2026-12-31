@@ -46,7 +46,7 @@ export default function Book() {
       {rows.length === 0 && <p className="text-slate-600">No doctors match those filters.</p>}
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map(({ d, open }) => (
-          <li key={d.id} className={`rounded-xl border bg-white p-5 space-y-4 ${open.length ? "border-slate-200" : "border-dashed border-slate-300"}`}>
+          <li key={d.id} className={`rounded-xl border bg-surface p-5 space-y-4 ${open.length ? "border-slate-200" : "border-dashed border-slate-300"}`}>
             <div className="flex items-center gap-3.5">
               <span aria-hidden className="grid size-14 flex-none place-items-center rounded-full bg-accent-tint font-display text-xl font-extrabold text-accent">
                 {d.name.replace("Dr. ", "").split(" ").map((w) => w[0]).join("")}

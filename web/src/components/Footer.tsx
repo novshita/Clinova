@@ -9,7 +9,7 @@ export default function Footer() {
   const signedIn = useStore((s) => s.signedIn);
   if (path === "/display" || path === "/login" || (path === "/" && !signedIn)) return null;
   return (
-    <footer className="border-t border-slate-200 bg-white">
+    <footer className="border-t border-slate-200 bg-surface">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-[15px] text-slate-600">
         <span>Demo controls:</span>
         <button className={btn} onClick={() => actions.loadDemo()}>Load demo data</button>

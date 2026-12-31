@@ -19,13 +19,9 @@ for (const [device, size] of [["desktop", { width: 1280, height: 800 }], ["phone
   });
 }
 
-test("the tabs switch screens and the steps open one at a time", async ({ page }) => {
+test("the steps open one at a time and play a tutorial", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("tab", { name: "Reception" }).click();
-  await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Reception" })).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Doctor" })).toHaveAttribute("aria-selected", "true");
   const stepBtn = (name: string) => page.locator("#how h3 button", { hasText: name });
   await stepBtn("Check in").click();
   await expect(stepBtn("Check in")).toHaveAttribute("aria-expanded", "true");

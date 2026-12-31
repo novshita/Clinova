@@ -2,11 +2,12 @@
 
 /* Clinova design system: mint paper, deep teal ink, saffron warmth.
    The palette scales below remap Tailwind's names, so existing classes pick up the new look. */
-@theme inline {
+@theme {
   --font-sans: var(--font-figtree), var(--font-devanagari), system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
   --color-accent: var(--accent);
   --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
   /* elevation: four layered, ink-tinted steps (never pure black) */
   --shadow-xs: 0 1px 2px rgb(20 38 43 / 0.06);
   --shadow-sm: 0 1px 2px rgb(20 38 43 / 0.06), 0 2px 8px -2px rgb(20 38 43 / 0.08);
@@ -86,10 +87,27 @@
 /* each role swaps only its accent */
 [data-role="reception"] { --accent: #3a3f8c; --accent-tint: #e5e6f6; }
 [data-role="doctor"] { --accent: #25603a; --accent-tint: #dcefe2; }
+:root { --on-accent: #fff; --ring: #14262b; }
+
+/* dark theme: the same tokens, re-pointed. Signed-in screens follow the Theme setting; the website is always dark. */
+[data-theme="dark"] {
+  --color-canvas: #0d0d0d; --color-surface: #161616; --color-line: #2e2e2e; --color-ink: #f2f2f2; --color-ink-muted: #b5b5b5;
+  --color-slate-50: #141414; --color-slate-100: #1f1f1f; --color-slate-200: #2e2e2e; --color-slate-300: #444; --color-slate-400: #8a8a8a;
+  --color-slate-500: #a8a8a8; --color-slate-600: #b5b5b5; --color-slate-700: #cfcfcf; --color-slate-800: #e3e3e3; --color-slate-900: #f2f2f2;
+  --color-teal-50: #0f2a28; --color-teal-100: #123632; --color-teal-200: #1f5a53; --color-teal-300: #3f8f86;
+  --color-amber-50: #2b2210; --color-amber-100: #3a2c10; --color-amber-700: #ffd27a; --color-amber-800: #ffd27a; --color-amber-900: #ffd27a;
+  --color-emerald-50: #102418; --color-emerald-100: #163321; --color-emerald-200: #2f7a4a; --color-emerald-900: #9fe0b4;
+  --color-sky-50: #0f1f33; --color-sky-100: #132a45; --color-sky-200: #3b6ba8; --color-sky-900: #a9cdf5;
+  --color-red-50: #2e1413; --color-red-100: #3d1917; --color-red-200: #8a3b36; --color-red-300: #e57368; --color-red-700: #ff9d94; --color-red-800: #ff9d94; --color-red-900: #ff9d94;
+  --accent: #5fc7bd; --accent-tint: #123632; --on-accent: #0a0a0a; --ring: #f2f2f2;
+  color-scheme: dark;
+}
+[data-theme="dark"][data-role="reception"] { --accent: #a5a9f0; --accent-tint: #23264a; }
+[data-theme="dark"][data-role="doctor"] { --accent: #7ed39a; --accent-tint: #163321; }
 
 body {
-  background: #f3f7f6;
-  color: #14262b;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-family: var(--font-figtree), var(--font-devanagari), system-ui, sans-serif;
 }
 @layer base {
@@ -115,7 +133,8 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea {
   min-height: 3rem;
   border: 1.5px solid #6b8084;
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-ink);
   padding-inline: 0.875rem;
 }
 textarea { padding-block: 0.625rem; }
@@ -123,9 +142,9 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 
 /* focus ring that works on white, tinted and accent surfaces */
 :focus-visible {
-  outline: 3px solid #14262b;
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--color-canvas);
 }
 
 /* status chips: icon + word + colour, never colour alone */
@@ -139,16 +158,24 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 .chip-warn { background: #fff0cc; color: #7a2a00; border-color: #e0a92e; }
 
 /* the token stub: notched ticket with a perforated divider, shared by patient, reception and TV */
-.stub { width: 100%; position: relative; display: flex; align-items: stretch; background: #fff; border: 1.5px solid #cbd8d6; border-radius: 1.125rem; }
-.stub::before, .stub::after { content: ""; position: absolute; left: 4.5rem; width: 1.25rem; height: 1.25rem; margin-left: -0.625rem; border-radius: 50%; background: #fff; border: 1.5px solid #cbd8d6; box-sizing: border-box; }
+.stub { width: 100%; position: relative; display: flex; align-items: stretch; background: var(--color-surface); border: 1.5px solid var(--color-line); border-radius: 1.125rem; }
+.stub::before, .stub::after { content: ""; position: absolute; left: 4.5rem; width: 1.25rem; height: 1.25rem; margin-left: -0.625rem; border-radius: 50%; background: var(--color-canvas); border: 1.5px solid var(--color-line); box-sizing: border-box; }
 .stub::before { top: -0.7rem; clip-path: inset(50% 0 0 0); }
 .stub::after { bottom: -0.7rem; clip-path: inset(0 0 50% 0); }
-.stub-num { width: 4.5rem; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px dashed #9db0b2; border-radius: 1rem 0 0 1rem; font-family: var(--font-bricolage), sans-serif; font-weight: 800; font-size: 1.625rem; line-height: 1; background: #e6eded; color: #14262b; }
+.stub-num { width: 4.5rem; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px dashed #9db0b2; border-radius: 1rem 0 0 1rem; font-family: var(--font-bricolage), sans-serif; font-weight: 800; font-size: 1.625rem; line-height: 1; background: var(--color-slate-100); color: var(--color-ink); }
 .stub-called .stub-num { background: #f6b93b; }
 .stub-emerg .stub-num { background: #b3261e; color: #fff; }
 .stub-emerg { border-color: #b3261e; }
 .stub-called { border-color: #e0a92e; }
-.stub-skip { border-style: dashed; background: #f3f7f6; }
+.stub-skip { border-style: dashed; background: var(--color-canvas); }
+[data-theme="dark"] .chip-wait { background: #2a2a2a; color: #d6d6d6; border-color: #4a4a4a; }
+[data-theme="dark"] .chip-called { background: #4d3200; color: #ffd27a; }
+[data-theme="dark"] .chip-consult { background: #132a45; color: #a9cdf5; border-color: #3b6ba8; }
+[data-theme="dark"] .chip-done { background: #163321; color: #9fe0b4; border-color: #2f7a4a; }
+[data-theme="dark"] .chip-skip { background: transparent; color: #cfcfcf; border-color: #8a8a8a; }
+[data-theme="dark"] .chip-warn { background: #3a2c10; color: #ffd27a; }
+[data-theme="dark"] .stub-called .stub-num { color: #14262b; }
+[data-theme="dark"] .stub-emerg .stub-num { color: #fff; }
 
 /* the only animation: a soft pulse on Called, off for reduced motion */
 @media (prefers-reduced-motion: no-preference) {
@@ -181,15 +208,15 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
   /* buttons: one height (44px), three weights, one pressed state */
   .btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: var(--space-2); border-radius: 0.75rem; border: 2px solid var(--accent); padding-inline: var(--space-4); font-weight: 700; line-height: 1.2; cursor: pointer; transition: background-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast), filter var(--dur-fast); }
   .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
-  .btn:disabled { cursor: not-allowed; border-color: #e6eded; background: #e6eded; color: #4a5e63; box-shadow: none; }
-  .btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+  .btn:disabled { cursor: not-allowed; border-color: var(--color-slate-100); background: var(--color-slate-100); color: var(--color-ink-muted); box-shadow: none; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-sm); }
   .btn-primary:hover:not(:disabled) { filter: brightness(1.12); box-shadow: var(--shadow-md); }
-  .btn-secondary { background: #fff; color: var(--accent); }
+  .btn-secondary { background: var(--color-surface); color: var(--accent); }
   .btn-secondary:hover:not(:disabled) { background: var(--accent-tint); }
   .btn-quiet { border-color: transparent; background: transparent; color: var(--accent); }
   .btn-quiet:hover:not(:disabled) { background: var(--accent-tint); }
-  .btn-danger { border-color: #b3261e; background: #fff; color: #8f1d17; }
-  .btn-danger:hover:not(:disabled) { background: #fdeceb; }
+  .btn-danger { border-color: var(--color-red-300); background: var(--color-surface); color: var(--color-red-900); }
+  .btn-danger:hover:not(:disabled) { background: var(--color-red-50); }
 
   /* page header: eyebrow (where you are), title, optional lead and actions */
   .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
@@ -204,7 +231,7 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
   .tile-label { font-size: var(--fs-small); color: var(--color-ink-muted); }
 
   /* empty state: say what is missing and what to do next */
-  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border: 1.5px dashed #6b8084; border-radius: var(--radius-xl); padding: var(--space-6); color: var(--color-ink-muted); }
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border: 1.5px dashed var(--color-slate-400); border-radius: var(--radius-xl); padding: var(--space-6); color: var(--color-ink-muted); }
 
   /* a quiet section divider with a label */
   .section-label { font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); }

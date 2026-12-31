@@ -5,6 +5,7 @@ import { btn } from "@/components/queue-ui";
 import { setSetting, useSettings, type Settings } from "@/lib/settings";
 import { actions, useStore } from "@/lib/store";
 
+const THEMES: [Settings["theme"], string][] = [["dark", "Dark"], ["light", "Light"], ["system", "Match device"]];
 const SIZES: [Settings["textSize"], string][] = [["normal", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]];
 const LANGS: [Settings["rxLang"], string][] = [["en", "English"], ["hi", "हिंदी"]];
 
@@ -16,7 +17,7 @@ function Choice<T extends string>({ label, hint, value, options, onChange }: { l
       {hint && <p className="text-slate-600">{hint}</p>}
       <div role="radiogroup" aria-labelledby={id} className="inline-flex gap-1 rounded-2xl bg-slate-100 p-1">
         {options.map(([v, text]) => (
-          <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} className={`min-h-11 rounded-[10px] px-4 ${value === v ? "bg-accent font-bold text-white" : "font-semibold text-slate-900 hover:bg-white"}`}>{text}</button>
+          <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} className={`min-h-11 rounded-[10px] px-4 ${value === v ? "bg-accent font-bold text-on-accent" : "font-semibold text-slate-900 hover:bg-surface"}`}>{text}</button>
         ))}
       </div>
     </div>
@@ -48,6 +49,7 @@ export default function SettingsPage() {
 
       <section className={card} aria-labelledby="appearance">
         <h2 id="appearance">Appearance</h2>
+        <Choice label="Theme" hint="Dark matches the website. Match device follows your phone or computer." value={s.theme} options={THEMES} onChange={(v) => set("theme", v)} />
         <Choice label="Text size" hint="Makes all text and buttons larger." value={s.textSize} options={SIZES} onChange={(v) => set("textSize", v)} />
         <Toggle label="Reduce motion" hint="Turns off fades and the pulsing on called tokens." checked={s.reduceMotion} onChange={(v) => set("reduceMotion", v)} />
       </section>

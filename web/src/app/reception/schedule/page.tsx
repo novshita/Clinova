@@ -5,7 +5,7 @@ import { btn, btnPrimary, mmss, useRun } from "@/components/queue-ui";
 import { patientName } from "@/lib/profile";
 import { actions, useStore } from "@/lib/store";
 
-const input = "rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm";
+const input = "rounded-lg border border-slate-300 bg-surface px-2 py-1.5 text-sm";
 
 export default function Schedule() {
   const { data, now } = useStore();
@@ -26,7 +26,7 @@ export default function Schedule() {
       <PageHeader title="Appointments and waitlist" />
       {alert}
 
-      <section className="rounded-xl border border-dashed border-slate-400 bg-white p-4 space-y-2">
+      <section className="rounded-xl border border-dashed border-slate-400 bg-surface p-4 space-y-2">
         <h2 className="font-semibold">Demo helper</h2>
         <p className="text-sm text-slate-600">Books every open slot of Dr. Asha Rao&apos;s next working day for made-up patients. Then, as the patient, join that day&apos;s waitlist, and cancel one of these appointments here to send the offer.</p>
         <div className="flex items-center gap-3">

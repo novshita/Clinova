@@ -54,13 +54,13 @@ export default function DatePicker() {
         aria-controls="date-panel"
         aria-describedby="date-label"
         onClick={() => { setView(monthKey(date)); setOpen(!open); }}
-        className="flex min-h-12 w-full min-w-72 items-center justify-between gap-3 rounded-xl border-[1.5px] border-slate-400 bg-white px-4 font-semibold hover:border-accent"
+        className="flex min-h-12 w-full min-w-72 items-center justify-between gap-3 rounded-xl border-[1.5px] border-slate-400 bg-surface px-4 font-semibold hover:border-accent"
       >
         <span><span aria-hidden>📅 </span>{longDate(date)}{date === today ? " (today)" : ""}</span>
         <span aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
       {open && (
-    <div id="date-panel" role="group" aria-label="Calendar" className="absolute left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] space-y-3 rounded-xl border-2 border-accent bg-white p-4 shadow-lg">
+    <div id="date-panel" role="group" aria-label="Calendar" className="absolute left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] space-y-3 rounded-xl border-2 border-accent bg-surface p-4 shadow-lg">
       <div className="flex items-center justify-between gap-2">
         <button type="button" aria-label="Previous month" className={arrow} disabled={view <= monthKey(today)} onClick={() => setView(shiftMonth(view, -1))}>‹</button>
         <h2 className="text-xl" aria-live="polite">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h2>
@@ -81,7 +81,7 @@ export default function DatePicker() {
               disabled={d < today || d > last}
               onClick={() => { actions.setDate(d); close(); }}
               className={`grid min-h-11 place-items-center rounded-lg border-2 font-bold tabular-nums disabled:cursor-not-allowed disabled:border-transparent disabled:text-slate-400 ${
-                d === date ? "border-accent bg-accent text-white"
+                d === date ? "border-accent bg-accent text-on-accent"
                 : d === today ? "border-accent bg-accent-tint text-accent"
                 : "border-transparent hover:border-accent"
               }`}

@@ -23,7 +23,7 @@ export default function Emergency() {
         <ul className="grid gap-1.5 sm:grid-cols-2">
           {SIGNS.map((s) => <li key={s} className="flex gap-2 text-red-900"><span aria-hidden>•</span>{s}</li>)}
         </ul>
-        <a href={tel(NATIONAL_EMERGENCY)} className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-lg bg-[#b3261e] px-6 font-display text-2xl font-extrabold text-white hover:brightness-110 sm:w-auto">
+        <a href={tel(NATIONAL_EMERGENCY)} className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-lg bg-[#b3261e] px-6 font-display text-2xl font-extrabold text-on-accent hover:brightness-110 sm:w-auto">
           <span aria-hidden>📞</span>Call {NATIONAL_EMERGENCY}<span className="sr-only"> (emergency services)</span>
         </a>
       </section>

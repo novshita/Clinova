@@ -48,7 +48,7 @@ export default function AccountMenu({ path }: { path: string }) {
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
       </button>
       {open && (
-        <div id="account-menu" role="group" aria-label="Account" className="absolute right-0 z-30 mt-2 w-64 rounded-xl border-2 border-accent bg-white p-2 shadow-lg">
+        <div id="account-menu" role="group" aria-label="Account" className="absolute right-0 z-30 mt-2 w-64 rounded-xl border-2 border-accent bg-surface p-2 shadow-lg">
           <div className="border-b-[1.5px] border-slate-200 px-3 pb-2 pt-1">
             <p className="font-bold">{name}</p>
             <p className="truncate text-sm text-slate-600">{email || "No email on file"}</p>

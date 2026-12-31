@@ -19,6 +19,9 @@ The live version is the **Design system** page in the app (`/design`, linked fro
 | Elevation | `shadow-xs/sm/md/lg`, ink-tinted. Cards use xs; hover and popovers md or lg |
 | Motion | `--dur-fast` 120ms, `--dur` 200ms, one easing. All motion is off under reduced motion or the Reduce motion setting |
 
+## Themes
+Signed-in screens have a dark theme (default, matching the website) and a light theme, chosen in Settings (Dark, Light or Match device). Both are the same tokens re-pointed: `[data-theme="dark"]` in `globals.css` swaps the colour scales, the role accents and `--on-accent`. The landing, login and TV screens are always dark. Use `bg-surface`, `text-on-accent` and the slate scale rather than `bg-white` / `text-white`, so a screen works in both.
+
 ## Components
 `.card` (`.card-tight`, `.card-raised`, `.card-link`), `.overlay`, buttons (`btnPrimary`, `btn`, `btnQuiet`, `btnDanger` from `queue-ui.tsx`), `PageHeader` (eyebrow, title, lead, actions), `.chip-*` status chips, the token stub (`TokenLine`), `.tile`, `.empty`, `.kv`, `.section-label`.
 

@@ -120,9 +120,9 @@ export default function DoctorView({ id }: { id: string }) {
                         onClick={() => pick(s.start)}
                         aria-pressed={sel}
                         className={`flex min-h-14 w-full flex-col items-center justify-center rounded-lg border-2 px-2 font-bold ${
-                          sel ? "border-accent bg-accent text-white"
+                          sel ? "border-accent bg-accent text-on-accent"
                           : taken ? "cursor-not-allowed border-dashed border-slate-300 bg-slate-50 text-slate-600"
-                          : "border-slate-400 bg-white hover:border-accent"
+                          : "border-slate-400 bg-surface hover:border-accent"
                         }`}
                       >
                         <span className={taken ? "line-through" : ""}>{sel && <span aria-hidden>✔ </span>}{s.start.slice(11)}</span>
@@ -139,7 +139,7 @@ export default function DoctorView({ id }: { id: string }) {
 
         {mine && (
           <aside aria-label="Your hold" className="min-w-0 flex-[1_1_21rem]">
-            <form onSubmit={confirm} className="space-y-5 rounded-xl border-2 border-accent bg-white p-6">
+            <form onSubmit={confirm} className="space-y-5 rounded-xl border-2 border-accent bg-surface p-6">
               <div role="timer" className="flex items-center gap-4">
                 <div className="relative size-24 flex-none">
                   <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">

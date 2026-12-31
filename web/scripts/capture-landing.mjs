@@ -25,12 +25,6 @@ const shot = async (name, path, prep) => {
   await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 82 });
   console.log("saved", name);
 };
-await page.goto(BASE + "/doctor");
-const start = page.getByRole("button", { name: "Start consultation" }).filter({ visible: true });
-if (await start.count()) await start.first().click();
-const href = await page.locator("a", { hasText: "Open consultation" }).first().getAttribute("href");
-await page.goto(BASE + href);
-await page.waitForTimeout(900);
-await page.getByLabel("Search medicines").fill("para"); await page.getByRole("button", { name: "+ Paracetamol" }).click();
-await page.screenshot({ path: `${OUT}/consult.jpg`, type: "jpeg", quality: 82 }); console.log("saved consult");
+await shot("reception", "/reception");
+await shot("tv", "/display");
 await b.close();

@@ -101,7 +101,7 @@ export default function Design() {
             <h3>Elevation</h3>
             <ul className="mt-3 grid grid-cols-2 gap-4">
               {["xs", "sm", "md", "lg"].map((n) => (
-                <li key={n} className="grid h-16 place-items-center rounded-lg bg-white text-small font-bold" style={{ boxShadow: `var(--shadow-${n})` }}>shadow-{n}</li>
+                <li key={n} className="grid h-16 place-items-center rounded-lg bg-surface text-small font-bold" style={{ boxShadow: `var(--shadow-${n})` }}>shadow-{n}</li>
               ))}
             </ul>
             <p className="mt-3 text-small text-ink-muted">Cards xs, hover and popovers md or lg. Outlines stay: they carry the structure, shadows add depth.</p>

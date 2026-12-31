@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import HeroFlow from "@/components/HeroFlow";
 import StepTutorial from "@/components/StepTutorial";
 import { DoctorScene, PatientScene, ReceptionScene, useFrame } from "@/components/RoleScenes";
@@ -19,16 +19,11 @@ export const BTN_PRIMARY = `${BTN} bg-[#f6b93b] text-[#14262b] hover:bg-[#ffd16b
 export const BTN_GHOST = `${BTN} border-[1.5px] border-white/40 text-white hover:bg-white/10`;
 const WRAP = "mx-auto w-full max-w-7xl px-5 md:px-8";
 
-const LINKS = [["How it works", "#how"], ["Screens", "#screens"], ["FAQ", "#faq"], ["Emergency: call 112", "tel:112"]] as const;
+const LINKS = [["How it works", "#how"], ["FAQ", "#faq"], ["Emergency: call 112", "tel:112"]] as const;
 
 type Shot = { src: string; alt: string };
 export const SHOTS = {
-  home: { src: "/landing/patient-home.jpg", alt: "Patient home: today's token, next appointment and personal details" },
-  slots: { src: "/landing/patient-slots.jpg", alt: "Booking a slot with a doctor, held for two minutes" },
   reception: { src: "/landing/reception.jpg", alt: "Reception board with every doctor's live queue" },
-  consult: { src: "/landing/consult.jpg", alt: "Consultation screen with patient details, notes and prescription" },
-  billing: { src: "/landing/billing.jpg", alt: "Billing screen with outstanding and paid invoices" },
-  doctor: { src: "/landing/doctor.jpg", alt: "Doctor's queue with call next patient" },
   tv: { src: "/landing/tv.jpg", alt: "Waiting-room TV showing who is being served" },
 } satisfies Record<string, Shot>;
 
@@ -116,12 +111,6 @@ const STEPS = [
   { t: "Pay", d: "An invoice is raised the moment the visit ends. Reception takes cash, card or UPI, and the patient sees the bill and prescription online." },
 ] as const;
 
-const TABS = [
-  { id: "patient", label: "Patient", shot: SHOTS.home, text: "Today's token and wait, the next appointment, last visit, notifications, and the personal details doctors will see." },
-  { id: "reception", label: "Reception", shot: SHOTS.reception, text: "Every doctor with status, queue length and a wait estimate for the next arrival, plus walk-in and emergency tokens." },
-  { id: "doctor", label: "Doctor", shot: SHOTS.doctor, text: "A calm queue: call next, start the consultation, skip a no-show, take a break. Nothing else on screen." },
-  { id: "tv", label: "Waiting-room TV", shot: SHOTS.tv, text: "A large board for the waiting room: who is called, which room, and who is next. No names, only tokens." },
-] as const;
 
 const FAQ = [
   ["Is this a real clinic system?", "No. Clinova is a working demo with synthetic data and no server. It is not a medical device and holds no real patient records."],
@@ -131,19 +120,8 @@ const FAQ = [
 ] as const;
 
 export default function Landing() {
-  const [tab, setTab] = useState(0);
-  const frame = useFrame();
   const [step, setStep] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const onKey = (e: React.KeyboardEvent) => {
-    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!d) return;
-    const n = (tab + d + TABS.length) % TABS.length;
-    setTab(n);
-    tabs.current[n]?.focus();
-  };
-  const t = TABS[tab];
-
+  const frame = useFrame();
   return (
     <div role="region" aria-label="Clinova" tabIndex={0} id="top" className={`fixed inset-0 z-40 overflow-auto ${BG} text-white`}>
       <Nav />
@@ -226,30 +204,6 @@ export default function Landing() {
                   <div id={`step-${i}`} role="region" aria-label={s.t} hidden={step !== i}><p className={`max-w-lg pb-6 ${MUTED}`}>{s.d}</p></div>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* screens, tabbed */}
-      <section id="screens" className="py-20 md:py-28">
-        <div className={WRAP}>
-          <Reveal className="mx-auto max-w-3xl text-center">
-            <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">See every screen.</h2>
-            <p className={`mt-5 text-lg ${MUTED}`}>These are the real screens, captured from the running app.</p>
-          </Reveal>
-          <div role="tablist" aria-label="Screens" onKeyDown={onKey} className="mt-10 flex flex-wrap justify-center gap-2">
-            {TABS.map((x, i) => (
-              <button key={x.id} ref={(el) => { tabs.current[i] = el; }} role="tab" id={`tab-${x.id}`} aria-selected={tab === i} aria-controls="screen-panel" tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
-                className={`${BTN} !min-h-12 ${tab === i ? "bg-white text-[#14262b]" : "bg-white/10 text-white hover:bg-white/20"}`}>{x.label}</button>
-            ))}
-          </div>
-          <div id="screen-panel" role="tabpanel" aria-labelledby={`tab-${t.id}`} className="mt-10 grid items-center gap-10 lg:grid-cols-[1.5fr_1fr]">
-            <Frame shot={t.shot} />
-            <div>
-              <h3 className="text-3xl">{t.label}</h3>
-              <p className={`mt-4 text-lg ${MUTED}`}>{t.text}</p>
-              <Link href="/login" className={`${BTN_PRIMARY} mt-8`}>Open it in the demo <Arrow /></Link>
             </div>
           </div>
         </div>

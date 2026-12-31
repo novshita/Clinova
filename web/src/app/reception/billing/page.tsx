@@ -16,7 +16,7 @@ export default function Billing() {
   const list = tab === "open" ? open : paid;
   const current = list.find((i) => i.id === picked) ?? list[0];
 
-  const tabCls = (on: boolean) => `min-h-12 flex-1 rounded-lg border-2 border-accent px-3 font-bold ${on ? "bg-accent text-white" : "bg-white text-accent"}`;
+  const tabCls = (on: boolean) => `min-h-12 flex-1 rounded-lg border-2 border-accent px-3 font-bold ${on ? "bg-accent text-on-accent" : "bg-surface text-accent"}`;
   return (
     <div className="space-y-6">
       <PageHeader title="Billing" />
@@ -34,7 +34,7 @@ export default function Billing() {
                 <button
                   aria-pressed={i.id === current?.id}
                   onClick={() => setPicked(i.id)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 p-3.5 text-left ${i.id === current?.id ? "border-accent bg-accent-tint" : "border-slate-200 bg-white hover:border-accent"}`}
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 p-3.5 text-left ${i.id === current?.id ? "border-accent bg-accent-tint" : "border-slate-200 bg-surface hover:border-accent"}`}
                 >
                   <span>
                     <span className="block font-bold">{i.patientName}</span>

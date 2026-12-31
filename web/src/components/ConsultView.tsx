@@ -90,7 +90,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {f.allergies && <span className="chip !min-h-11 !border-2 !border-red-300 !bg-white !text-red-900 !text-base"><span aria-hidden>⚠</span>Allergy: {f.allergies}</span>}
+            {f.allergies && <span className="chip !min-h-11 !border-2 !border-red-300 !bg-surface !text-red-900 !text-base"><span aria-hidden>⚠</span>Allergy: {f.allergies}</span>}
             <Link href="/doctor" className={btn}>Back to queue</Link>
             {!visit.completedAt && <button className={btnPrimary} onClick={finish}>Save and finish visit</button>}
           </div>
@@ -153,7 +153,7 @@ function ConsultForm({ visit, rx }: { visit: Visit; rx?: Prescription }) {
           {saved && <p className="text-slate-600" role="status">{saved}</p>}
         </section>
 
-        <section className="space-y-4 rounded-xl border-2 border-accent bg-white p-5">
+        <section className="space-y-4 rounded-xl border-2 border-accent bg-surface p-5">
           <h2>Prescription {rx && <span className="font-sans text-base font-normal text-slate-600">· v{rx.version} {rx.status === "ISSUED" ? "issued" : "draft"}</span>}</h2>
 
           {!locked && (

@@ -19,9 +19,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${figtree.variable} ${bricolage.variable} ${devanagari.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${figtree.variable} ${bricolage.variable} ${devanagari.variable} h-full antialiased`}>
+      <head>
+        {/* set the theme before first paint, so there is no light flash before the settings load */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var s=JSON.parse(localStorage.getItem("clinova:settings")||"{}"),t=s.theme||"dark";document.documentElement.dataset.theme=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="dark"}` }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-accent focus:shadow-lg">Skip to main content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-accent focus:shadow-lg">Skip to main content</a>
         <StoreInit />
         <Toaster />
         <div role="note" className="bg-amber-100 text-amber-900 text-sm font-semibold text-center py-1.5 px-4">

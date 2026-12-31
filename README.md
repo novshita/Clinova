@@ -88,7 +88,7 @@ The booking, queue and prescription rules are pure functions over one data objec
 ## Accessibility and phones
 
 - Every screen is scanned by axe against the WCAG 2.2 A and AA rules in the browser tests, at desktop and phone width, with demo data on screen. The tests also fail if any page scrolls sideways on a phone.
-- Lighthouse, run on all 19 screens (including sign-in as each role) at desktop and mobile settings (38 audits), scored 100 for accessibility, best practices and SEO on every one. Performance was 98 to 100 on desktop and 76 to 100 on mobile (simulated throttling, so it varies run to run).
+- Lighthouse, run on all 20 screens (landing, login, and every signed-in screen as its role) at desktop and mobile settings (40 audits), scored 100 for accessibility, best practices and SEO on every one, in the dark theme. Performance was 94 to 100 on desktop and 76 to 100 on mobile (simulated throttling, so it varies run to run).
 - Statuses never rely on colour alone (icon plus text), every screen has its own tab title, there is a skip link and a visible focus ring, and on a phone the navigation folds into a menu.
 - Not covered by automation: a real screen-reader pass and a physical phone. Those still need a human.
 

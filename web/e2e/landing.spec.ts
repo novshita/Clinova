@@ -26,9 +26,14 @@ test("the tabs switch screens and the steps open one at a time", async ({ page }
   await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Reception" })).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Doctor" })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("button", { name: /Check in/ }).click();
-  await expect(page.getByRole("button", { name: /Check in/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("button", { name: /Book/ })).toHaveAttribute("aria-expanded", "false");
+  const stepBtn = (name: string) => page.locator("#how h3 button", { hasText: name });
+  await stepBtn("Check in").click();
+  await expect(stepBtn("Check in")).toHaveAttribute("aria-expanded", "true");
+  await expect(stepBtn("Book")).toHaveAttribute("aria-expanded", "false");
+  // under reduced motion the tutorial rests on its last frame; the dots still step it by hand
+  await expect(page.getByText(/^5\/5$/)).toBeVisible();
+  await page.getByRole("button", { name: /^Frame 3:/ }).click();
+  await expect(page.getByText("You get a token. It is also on the waiting-room TV.")).toBeVisible();
 });
 
 test("the call-to-action goes to log in, and other pages still need a login", async ({ page }) => {

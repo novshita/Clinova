@@ -213,3 +213,12 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 /* header and footer: a thin shadow lifts the bar off the canvas */
 .app-header { box-shadow: var(--shadow-sm); position: relative; z-index: 20; }
 @media (prefers-reduced-motion: reduce) { .btn, .card-link { transition: none; } .card-link:hover { transform: none; } }
+
+/* landing hero: tiles bob gently, off under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .float { animation: float 4s ease-in-out infinite; }
+  .float:nth-child(odd) { animation-delay: -2s; }
+}
+@keyframes float { 50% { transform: translateY(-5px); } }
+/* tutorial pointer click ring */
+@keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }

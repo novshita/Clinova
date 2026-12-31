@@ -2,16 +2,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BTN_GHOST, BTN_PRIMARY, Eyebrow, Frame, LINE, MUTED, SHOTS } from "@/components/Landing";
 import PageTitle from "@/components/PageTitle";
 import { HOME } from "@/lib/roles";
 import { findStaff, STAFF, STAFF_PASSWORD } from "@/lib/staff";
 import { actions } from "@/lib/store";
 
 type Who = "patient" | "staff";
-
-// the page's own size scale, so the hero reads as one composition at any width
-const rise = (d: number) => ({ "--d": `${d}s` }) as React.CSSProperties;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FIELD = "mt-2 w-full !min-h-14 font-normal text-[#14262b]";
+const CHOICE = "inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-lg border-[1.5px] border-white/40 bg-white/5 text-lg font-bold text-white hover:bg-white/10";
 
 function GoogleG() {
   return (
@@ -56,98 +56,81 @@ export default function Login() {
   };
 
   return (
-    <div
-      role="region"
-      aria-label="Log in"
-      tabIndex={0}
-      className="fixed inset-0 z-40 overflow-auto bg-[#0c1a1d] text-white"
-      style={{ backgroundImage: "radial-gradient(60rem 38rem at 8% 92%, rgba(246,185,59,.34), transparent 65%), radial-gradient(48rem 40rem at 70% -10%, rgba(11,95,95,.9), transparent 70%)" }}
-    >
+    <div role="region" aria-label="Log in" tabIndex={0} className="fixed inset-0 z-40 overflow-auto bg-[#000000] text-white">
       <PageTitle>Log in</PageTitle>
-      <div className="mx-auto flex min-h-full max-w-[96rem] flex-col gap-8 p-4 lg:flex-row lg:gap-0 lg:p-[1.125rem]">
-        {/* hero */}
-        <section className="flex flex-1 flex-col justify-between gap-10 px-2 py-4 sm:px-6 lg:px-14 lg:py-10">
-          <div className="rise flex items-center justify-between gap-4" style={rise(0)}>
-            <Link href="/" aria-label="Clinova home" className="flex min-h-11 items-center gap-3 font-display text-3xl font-extrabold">
-              <svg width="44" height="44" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f6b93b" /><path d="M16 8v16M8 16h16" stroke="#14262b" strokeWidth="4" strokeLinecap="round" /></svg>
-              Clinova
-            </Link>
-            <Link href="/emergency" className="inline-flex min-h-11 items-center font-semibold text-[#fbae05]">Emergency? Call for help</Link>
-          </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(50% 60% at 15% 30%, rgba(255,255,255,.06), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(246,185,59,.12), transparent 70%)" }} />
+      <header className="relative flex items-center justify-between px-5 py-3 md:px-8">
+        <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-xl font-extrabold uppercase tracking-tight">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f6b93b" /><path d="M16 8v16M8 16h16" stroke="#14262b" strokeWidth="4" strokeLinecap="round" /></svg>
+          Clinova
+        </Link>
+        <div className="flex items-center gap-3">
+          <a href="tel:112" className="hidden min-h-11 items-center px-3 text-sm font-semibold underline-offset-4 hover:underline sm:inline-flex">Emergency desk: call 112</a>
+          <Link href="/" className={`${BTN_GHOST} !min-h-11 !px-4`}>Back to site</Link>
+        </div>
+      </header>
 
-          <div className="space-y-6">
-            {/* decorative stub: the object that carries a patient through the clinic */}
-            <div aria-hidden className="rise stub max-w-sm !border-[#e0a92e] !bg-white/95 text-[#14262b] [&::after]:!bg-[#0f2226] [&::before]:!bg-[#0f2226]" style={rise(0.2)}>
-              <span className="stub-num stub-called !text-3xl">A-14</span>
-              <div className="flex-1 px-4 py-3">
-                <p className="font-bold">Anil Deshmukh</p>
-                <span className="chip chip-called mt-1"><span>◉</span>Called · Room 2</span>
-              </div>
-            </div>
-            <h1 className="font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">
-              <span className="rise block" style={rise(0.35)}>Book smarter.</span>
-              <span className="rise block" style={rise(0.45)}>Wait shorter.</span>
-              <span className="rise block" style={rise(0.55)}>Heal sooner.</span>
-            </h1>
-            <p className="rise max-w-xl text-lg text-[#cbd8d6] sm:text-xl" style={rise(0.7)}>
-              From booking to billing, Clinova keeps patients, reception and doctors on one live queue.
-            </p>
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-16 pt-6 md:px-8 lg:min-h-[calc(100vh-4.25rem)] lg:grid-cols-[1.1fr_1fr] lg:pt-0">
+        {/* left: the product */}
+        <section className="hidden lg:block">
+          <Eyebrow>One live queue, three roles</Eyebrow>
+          <h1 className="text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[1.04] tracking-tight">Welcome back.</h1>
+          <p className={`mt-5 max-w-lg text-lg ${MUTED}`}>Patients book and track. Reception runs the board. Doctors call the next patient. Every screen shows the same truth within a second.</p>
+          <div className="relative mt-10">
+            <Frame shot={SHOTS.reception} priority className="[transform:perspective(1800px)_rotateY(6deg)]" />
+            <Frame shot={SHOTS.tv} className="absolute -bottom-8 -right-4 w-[40%]" />
           </div>
         </section>
 
-        {/* card */}
-        <section className="rise rise-card flex w-full flex-none items-center rounded-[1.25rem] bg-white p-6 text-[#14262b] sm:p-10 lg:w-[46rem] lg:p-14" style={rise(0.15)}>
-          <div className="mx-auto w-full max-w-xl space-y-6">
-            <div className="rise space-y-2" style={rise(0.4)}>
-              <h2 className="text-4xl sm:text-5xl">Welcome back!</h2>
-              <p className="text-lg text-slate-600">Log in to book visits, run the queue or see patients.</p>
+        {/* right: the form */}
+        <section className={`rounded-xl border ${LINE} bg-[#1a1a1a] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)] sm:p-10`}>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <h2 className="text-3xl sm:text-4xl">Log in</h2>
+              <p className={MUTED}>Book visits, run the queue or see patients.</p>
             </div>
 
-            <fieldset className="rise" style={rise(0.5)}>
-              <legend className="mb-2 font-bold">I am a</legend>
-              <div role="radiogroup" className="flex gap-1 rounded-2xl bg-slate-100 p-1">
+            <fieldset>
+              <legend className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#f6b93b]">I am a</legend>
+              <div role="radiogroup" className="flex gap-1 rounded-lg bg-white/10 p-1">
                 {([["patient", "Patient"], ["staff", "Clinic staff"]] as const).map(([w, label]) => (
-                  <button key={w} type="button" role="radio" aria-checked={who === w} onClick={() => pick(w)} className={`min-h-12 flex-1 rounded-[10px] font-bold ${who === w ? "bg-[#0b5f5f] text-white" : "text-slate-900 hover:bg-white"}`}>{label}</button>
+                  <button key={w} type="button" role="radio" aria-checked={who === w} onClick={() => pick(w)} className={`min-h-12 flex-1 rounded-md text-sm font-bold uppercase tracking-wide ${who === w ? "bg-white text-[#14262b]" : "text-white hover:bg-white/10"}`}>{label}</button>
                 ))}
               </div>
             </fieldset>
 
-            {error && <p role="alert" className="rounded-lg border-[1.5px] border-red-300 bg-red-50 px-3 py-2 font-semibold text-red-900">⚠ {error}</p>}
+            {error && <p role="alert" className="rounded-lg border-[1.5px] border-[#e8a8a4] bg-[#fdeceb] px-3 py-2 font-semibold text-[#8f1d17]">⚠ {error}</p>}
 
             {who === "patient" ? (
               <div className="space-y-4">
                 {!chooser ? (
-                  <button type="button" onClick={() => setChooser(true)} className="rise inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 border-slate-400 bg-white text-lg font-bold hover:border-[#0b5f5f]" style={rise(0.6)}>
-                    <GoogleG />Continue with Google
-                  </button>
+                  <button type="button" onClick={() => setChooser(true)} className={CHOICE}><GoogleG />Continue with Google</button>
                 ) : (
-                  <form onSubmit={googleSubmit} className="space-y-3 rounded-xl border-2 border-slate-200 p-4">
+                  <form onSubmit={googleSubmit} className={`space-y-3 rounded-lg border ${LINE} p-4`}>
                     <p className="flex items-center gap-2 font-bold"><GoogleG />Choose a Google account</p>
                     <label className="block font-bold">Google email
-                      <input type="email" required autoComplete="email" autoFocus placeholder="you@gmail.com" value={gmail} onChange={(e) => setGmail(e.target.value)} className="mt-2 !min-h-14 w-full font-normal" />
+                      <input type="email" required autoComplete="email" autoFocus placeholder="you@gmail.com" value={gmail} onChange={(e) => setGmail(e.target.value)} className={FIELD} />
                     </label>
-                    <p className="text-slate-600">Demo only: this does not contact Google, and any address works.</p>
-                    <button className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-[#161515] text-lg font-bold text-[#f6b93b] hover:brightness-125">Continue</button>
+                    <p className={`text-sm ${MUTED}`}>Demo only: this does not contact Google, and any address works.</p>
+                    <button className={`${BTN_PRIMARY} w-full !min-h-14`}>Continue</button>
                   </form>
                 )}
-                <div className="rise flex items-center gap-4 text-slate-600" style={rise(0.7)} aria-hidden="true">
-                  <span className="h-px flex-1 bg-slate-200" />Or try it without an account<span className="h-px flex-1 bg-slate-200" />
+                <div className={`flex items-center gap-4 text-sm ${MUTED}`} aria-hidden="true">
+                  <span className="h-px flex-1 bg-white/15" />Or try it without an account<span className="h-px flex-1 bg-white/15" />
                 </div>
-                <button type="button" onClick={async () => { await actions.loadDemo(); await patientIn(""); }} className="rise inline-flex min-h-16 w-full items-center justify-center rounded-full border-2 border-slate-400 bg-white text-lg font-bold hover:border-[#0b5f5f]" style={rise(0.8)}>
-                  Continue as the demo patient
-                </button>
-                <p className="text-center text-slate-600">Patients sign in with their Google account.</p>
+                <button type="button" onClick={async () => { await actions.loadDemo(); await patientIn(""); }} className={`${BTN_PRIMARY} w-full !min-h-14 !text-base !normal-case !tracking-normal`}>Continue as the demo patient</button>
+                <p className={`text-center text-sm ${MUTED}`}>Patients sign in with their Google account.</p>
               </div>
             ) : (
               <form onSubmit={staffSubmit} className="space-y-5">
-                <label className="rise block font-bold" style={rise(0.58)}>Work email
-                  <input type="email" required autoComplete="username" placeholder="name@clinova.example" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 !min-h-14 w-full font-normal" />
+                <label className="block font-bold">Work email
+                  <input type="email" required autoComplete="username" placeholder="name@clinova.example" value={email} onChange={(e) => setEmail(e.target.value)} className={FIELD} />
                 </label>
-                <div className="rise" style={rise(0.66)}>
+                <div>
                   <label htmlFor="pw" className="block font-bold">Password</label>
-                  <div className="relative mt-2">
-                    <input id="pw" type={show ? "text" : "password"} required autoComplete="current-password" placeholder="Input your password" value={password} onChange={(e) => setPassword(e.target.value)} className="!min-h-14 w-full pr-14 font-normal" />
-                    <button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)} className="absolute right-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-slate-600 hover:text-slate-900">
+                  <div className="relative">
+                    <input id="pw" type={show ? "text" : "password"} required autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${FIELD} pr-14`} />
+                    <button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)} className="absolute right-1.5 top-1/2 mt-1 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-[#4a5e63] hover:text-[#14262b]">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
                         {show && <path d="M4 4l16 16" />}
@@ -155,16 +138,16 @@ export default function Login() {
                     </button>
                   </div>
                 </div>
-                <button className="rise inline-flex min-h-16 w-full items-center justify-center rounded-full bg-[#161515] text-lg font-bold text-[#f6b93b] hover:shadow-lg hover:brightness-125" style={rise(0.74)}>Login</button>
-                <p className="text-slate-600">Reception and doctor accounts are created by the clinic&apos;s management.</p>
-                <details className="rounded-xl border-[1.5px] border-slate-200 p-3">
+                <button className={`${BTN_PRIMARY} w-full !min-h-14`}>Login</button>
+                <p className={`text-sm ${MUTED}`}>Reception and doctor accounts are created by the clinic&apos;s management.</p>
+                <details className={`rounded-lg border ${LINE} p-3`}>
                   <summary className="min-h-11 cursor-pointer font-bold leading-[2.75rem]">Demo staff accounts</summary>
-                  <p className="text-slate-600">Every account uses the password <code className="font-bold text-slate-900">{STAFF_PASSWORD}</code>.</p>
+                  <p className={`text-sm ${MUTED}`}>Every account uses the password <code className="font-bold text-white">{STAFF_PASSWORD}</code>.</p>
                   <ul className="mt-2 space-y-1">
                     {STAFF.map((s) => (
                       <li key={s.email}>
-                        <button type="button" className="min-h-11 text-left font-semibold text-[#0b5f5f] underline" onClick={() => { setEmail(s.email); setPassword(STAFF_PASSWORD); setError(""); }}>{s.email}</button>
-                        <span className="text-slate-600"> · {s.role === "reception" ? "Reception" : `Doctor ${s.doctorId?.toUpperCase()}`}</span>
+                        <button type="button" className="min-h-11 text-left font-semibold text-[#f6b93b] underline" onClick={() => { setEmail(s.email); setPassword(STAFF_PASSWORD); setError(""); }}>{s.email}</button>
+                        <span className={`text-sm ${MUTED}`}> · {s.role === "reception" ? "Reception" : `Doctor ${s.doctorId?.toUpperCase()}`}</span>
                       </li>
                     ))}
                   </ul>

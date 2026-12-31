@@ -2,24 +2,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import HeroFlow from "@/components/HeroFlow";
+import StepTutorial from "@/components/StepTutorial";
+import { DoctorScene, PatientScene, ReceptionScene, useFrame } from "@/components/RoleScenes";
 
 /* The signed-out front door: a dark, editorial page led by real screenshots of the product.
    Photos: drop a file in public/landing/ and set its path below. Empty means the product visuals are used. */
 const HERO_PHOTO = ""; // e.g. "/landing/hero.jpg", shown full-bleed behind the hero text with a dark overlay
 
-const BG = "bg-[#0c1a1d]";
-const ALT = "bg-[#102226]";
-const LINE = "border-white/15";
-const MUTED = "text-[#b8c7c8]";
+const BG = "bg-[#000000]";
+const ALT = "bg-[#121212]";
+export const LINE = "border-white/15";
+export const MUTED = "text-[#b5b5b5]";
 const BTN = "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm font-bold uppercase tracking-wide transition-colors";
-const BTN_PRIMARY = `${BTN} bg-[#f6b93b] text-[#14262b] hover:bg-[#ffd16b]`;
-const BTN_GHOST = `${BTN} border-[1.5px] border-white/40 text-white hover:bg-white/10`;
+export const BTN_PRIMARY = `${BTN} bg-[#f6b93b] text-[#14262b] hover:bg-[#ffd16b]`;
+export const BTN_GHOST = `${BTN} border-[1.5px] border-white/40 text-white hover:bg-white/10`;
 const WRAP = "mx-auto w-full max-w-7xl px-5 md:px-8";
 
 const LINKS = [["How it works", "#how"], ["Screens", "#screens"], ["FAQ", "#faq"], ["Emergency: call 112", "tel:112"]] as const;
 
 type Shot = { src: string; alt: string };
-const SHOTS = {
+export const SHOTS = {
   home: { src: "/landing/patient-home.jpg", alt: "Patient home: today's token, next appointment and personal details" },
   slots: { src: "/landing/patient-slots.jpg", alt: "Booking a slot with a doctor, held for two minutes" },
   reception: { src: "/landing/reception.jpg", alt: "Reception board with every doctor's live queue" },
@@ -30,9 +33,9 @@ const SHOTS = {
 } satisfies Record<string, Shot>;
 
 /** A screenshot in a quiet browser frame. */
-function Frame({ shot, className = "", priority }: { shot: Shot; className?: string; priority?: boolean }) {
+export function Frame({ shot, className = "", priority }: { shot: Shot; className?: string; priority?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-xl border-[1.5px] ${LINE} bg-[#0f2226] shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)] ${className}`}>
+    <div className={`overflow-hidden rounded-xl border-[1.5px] ${LINE} bg-[#161616] shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)] ${className}`}>
       <div className="flex gap-1.5 border-b border-white/10 px-3.5 py-2.5" aria-hidden="true">
         {[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-white/25" />)}
       </div>
@@ -60,7 +63,7 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
   );
 }
 
-const Eyebrow = ({ children }: { children: React.ReactNode }) => <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.14em] text-[#f6b93b]">{children}</p>;
+export const Eyebrow = ({ children }: { children: React.ReactNode }) => <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.14em] text-[#f6b93b]">{children}</p>;
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 12 12 2M5 2h7v7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 function Nav() {
@@ -101,16 +104,16 @@ function Nav() {
 }
 
 const ROLES = [
-  { who: "Patients", shot: SHOTS.home, text: "Book a slot, watch your place in line, and read your prescription in English or Hindi." },
-  { who: "Reception", shot: SHOTS.reception, text: "See every doctor's queue, issue walk-in and emergency tokens, and take payment at the desk." },
-  { who: "Doctors", shot: SHOTS.consult, text: "Call the next patient, see their age, blood group and allergies, and issue a prescription with safety checks." },
+  { who: "Patients", Scene: PatientScene, text: "Book a slot, watch your place in line from anywhere, and read your prescription in English or Hindi." },
+  { who: "Reception", Scene: ReceptionScene, text: "See every doctor's queue, issue walk-in and emergency tokens, and take payment at the desk." },
+  { who: "Doctors", Scene: DoctorScene, text: "Call the next patient, see their age, blood group and allergies, and issue a prescription with safety checks." },
 ] as const;
 
 const STEPS = [
-  { t: "Book", shot: SHOTS.slots, d: "Pick a doctor and a time. The slot is held for two minutes while you confirm, so nobody else can take it. Full day? Join the waitlist and get the next cancelled slot." },
-  { t: "Check in", shot: SHOTS.reception, d: "Reception sees the arrival, gives a token and the board updates for everyone. Walk-ins and emergencies join the same queue, with emergencies first." },
-  { t: "Consult", shot: SHOTS.consult, d: "The doctor calls the next patient, sees their details and history, and issues a prescription. Allergy and interaction warnings must be acknowledged." },
-  { t: "Pay", shot: SHOTS.billing, d: "An invoice is raised the moment the visit ends. Reception takes cash, card or UPI, and the patient sees the bill and prescription online." },
+  { t: "Book", d: "Pick a doctor and a time. The slot is held for two minutes while you confirm, so nobody else can take it. Full day? Join the waitlist and get the next cancelled slot." },
+  { t: "Check in", d: "Reception sees the arrival, gives a token and the board updates for everyone. Walk-ins and emergencies join the same queue, with emergencies first." },
+  { t: "Consult", d: "The doctor calls the next patient, sees their details and history, and issues a prescription. Allergy and interaction warnings must be acknowledged." },
+  { t: "Pay", d: "An invoice is raised the moment the visit ends. Reception takes cash, card or UPI, and the patient sees the bill and prescription online." },
 ] as const;
 
 const TABS = [
@@ -129,6 +132,7 @@ const FAQ = [
 
 export default function Landing() {
   const [tab, setTab] = useState(0);
+  const frame = useFrame();
   const [step, setStep] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: React.KeyboardEvent) => {
@@ -149,10 +153,10 @@ export default function Landing() {
         {HERO_PHOTO ? (
           <>
             <Image src={HERO_PHOTO} alt="" fill priority sizes="100vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0c1a1d] via-[#0c1a1d]/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/80 to-transparent" />
           </>
         ) : (
-          <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: "radial-gradient(50% 60% at 85% 30%, rgba(11,95,95,.75), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(246,185,59,.22), transparent 70%)" }} />
+          <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: "radial-gradient(50% 60% at 85% 30%, rgba(255,255,255,.06), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(246,185,59,.14), transparent 70%)" }} />
         )}
         <div className={`${WRAP} relative grid items-center gap-12 lg:grid-cols-[1fr_1.15fr]`}>
           <div>
@@ -164,11 +168,7 @@ export default function Landing() {
               <a href="#how" className={BTN_GHOST}>See how it works</a>
             </div>
           </div>
-          <div className="relative">
-            <Frame shot={SHOTS.reception} priority className="lg:[transform:perspective(1800px)_rotateY(-9deg)_rotateX(2deg)]" />
-            <Frame shot={SHOTS.slots} className="absolute -bottom-8 -left-3 hidden w-[52%] sm:block lg:-left-14" />
-            <Frame shot={SHOTS.tv} className="absolute -right-2 -top-8 hidden w-[34%] md:block lg:-right-6" />
-          </div>
+          <div className="relative"><HeroFlow /></div>
         </div>
       </section>
 
@@ -194,10 +194,8 @@ export default function Landing() {
           <ul className="mt-14 grid gap-5 md:grid-cols-3">
             {ROLES.map((r, i) => (
               <li key={r.who}>
-                <Reveal delay={i * 120} className={`h-full overflow-hidden rounded-xl border ${LINE} bg-[#13272c]`}>
-                  <div className="h-52 overflow-hidden border-b border-white/10">
-                    <Image src={r.shot.src} alt={r.shot.alt} width={1920} height={1200} sizes="(min-width:768px) 33vw, 100vw" className="h-full w-full object-cover object-top" />
-                  </div>
+                <Reveal delay={i * 120} className={`h-full overflow-hidden rounded-xl border ${LINE} bg-[#1a1a1a]`}>
+                  <div className="overflow-hidden border-b border-white/10" style={{ height: "15rem" }} aria-hidden="true"><r.Scene f={frame} /></div>
                   <div className="p-7">
                     <h3 className="text-2xl">{r.who}</h3>
                     <p className={`mt-3 ${MUTED}`}>{r.text}</p>
@@ -212,7 +210,7 @@ export default function Landing() {
       {/* approach */}
       <section id="how" className={`${ALT} py-20 md:py-28`}>
         <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-2`}>
-          <Reveal><Frame shot={STEPS[step].shot} /></Reveal>
+          <Reveal><StepTutorial step={step} /></Reveal>
           <div>
             <Eyebrow>How it works</Eyebrow>
             <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">One flow, four steps.</h2>
@@ -308,7 +306,7 @@ export default function Landing() {
 
       {/* closing call to action */}
       <section className="relative overflow-hidden py-24 text-center md:py-32">
-        <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: "radial-gradient(45% 80% at 50% 120%, rgba(246,185,59,.25), transparent 70%)" }} />
+        <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: "radial-gradient(45% 80% at 50% 120%, rgba(246,185,59,.16), transparent 70%)" }} />
         <div className={`${WRAP} relative`}>
           <h2 className="mx-auto max-w-3xl text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.05]">See it running in two minutes.</h2>
           <p className={`mx-auto mt-5 max-w-xl text-lg ${MUTED}`}>Log in as the demo patient, or as reception or a doctor, and follow one visit from booking to the bill.</p>
